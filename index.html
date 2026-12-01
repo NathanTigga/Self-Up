@@ -2602,28 +2602,119 @@ button:active,
   transform: scale(0.96) !important;
 }
 :root {
-  --unified-card-bg: rgba(9, 13, 24, 0.20); /* 0.20 = very clear, 0.35 = balanced, 0.55 = dark */
+  --unified-card-bg: rgba(9, 13, 24, 0.15); /* Lower = clearer wallpaper visibility */
+  --card-glow-color: 148, 163, 184;        /* Auto-synced with active wallpaper accent */
 }
 
-/* Remove extra milky haze on outer Dashboard & Profile containers */
+/* Keep outer Dashboard, Profile, and 2-column layout wrappers transparent */
 html body #dashboardView,
-html body #profileView {
+html body #profileView,
+html body #profileView > div:not(.card):not(section) {
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-/* Unify transparency & remove blur on all cards WITHOUT overriding dynamic border glow */
+/* Uniform transparency, NO blur, and NO hover press/bounce across ALL Dashboard & Profile cards */
+html body .tos-unified-card,
 html body #dashboardView > *,
 html body #dashboardView .card,
 html body #dashboardView section.card,
-html body #profileView > *,
-html body #profileView .card,
-html body #profileView section.card {
+html body #profileView > .card,
+html body #profileView > section,
+html body #profileView > div > .card,
+html body #profileView > div > section,
+html body #profileView .card > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)),
+html body #profileView section > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)) {
+  opacity: 1 !important;
+  content-visibility: visible !important;
+  transform: none !important;
+  scale: none !important;
+  translate: none !important;
   background: var(--unified-card-bg) !important;
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  border-style: solid !important;
+  border-width: 1.5px !important;
+  border-radius: 16px !important;
+}
+
+/* Resting state (:not(:hover)): wallpaper-synced border & glow on Dashboard + all 12 Profile cards */
+html body .tos-unified-card:not(:hover),
+html body #dashboardView > *:not(:hover),
+html body #dashboardView .card:not(:hover),
+html body #dashboardView section.card:not(:hover),
+html body #profileView > .card:not(:hover),
+html body #profileView > section:not(:hover),
+html body #profileView > div > .card:not(:hover),
+html body #profileView > div > section:not(:hover),
+html body #profileView .card > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):not(:hover),
+html body #profileView section > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):not(:hover) {
+  animation: none !important;
+  border-color: rgba(var(--card-glow-color), 0.9) !important;
+  box-shadow:
+    0 0 14px rgba(var(--card-glow-color), 0.45),
+    0 0 28px rgba(var(--card-glow-color), 0.22),
+    inset 0 0 12px rgba(var(--card-glow-color), 0.16) !important;
+}
+
+/* Cycling RGB border & glow when hovering over any Profile outer or inner card */
+@keyframes profileRgbGlow {
+  0% {
+    border-color: #ff2a85;
+    box-shadow:
+      0 0 16px rgba(255, 42, 133, 0.85),
+      0 0 32px rgba(255, 42, 133, 0.4),
+      inset 0 0 12px rgba(255, 42, 133, 0.22);
+  }
+  33% {
+    border-color: #00f59b;
+    box-shadow:
+      0 0 16px rgba(0, 245, 155, 0.85),
+      0 0 32px rgba(0, 245, 155, 0.4),
+      inset 0 0 12px rgba(0, 245, 155, 0.22);
+  }
+  66% {
+    border-color: #00b8ff;
+    box-shadow:
+      0 0 16px rgba(0, 184, 255, 0.85),
+      0 0 32px rgba(0, 184, 255, 0.4),
+      inset 0 0 12px rgba(0, 184, 255, 0.22);
+  }
+  100% {
+    border-color: #ff2a85;
+    box-shadow:
+      0 0 16px rgba(255, 42, 133, 0.85),
+      0 0 32px rgba(255, 42, 133, 0.4),
+      inset 0 0 12px rgba(255, 42, 133, 0.22);
+  }
+}
+
+html body #profileView > .card:hover,
+html body #profileView > section:hover,
+html body #profileView > div > .card:hover,
+html body #profileView > div > section:hover,
+html body #profileView .card > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):hover,
+html body #profileView section > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):hover {
+  animation: profileRgbGlow 2.2s linear infinite !important;
+}
+
+/* Keep inner Quote & Live Scripture text wrappers completely transparent */
+html body .tos-unified-card > div,
+html body #dashboardView > :nth-child(-n+2) > div {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Allow Profile tab stagger animation only while .profile-cascade is active */
+html body #profileView.profile-cascade > .card:not(:hover) {
+  animation: profileCardFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 /* Keep Quote & Live Scripture inner wrappers clean without touching outer card glow */
@@ -2638,6 +2729,48 @@ html body #dashboardView > :nth-child(-n+2) > div {
   background-image: none !important;
   border: none !important;
   box-shadow: none !important;
+}
+/* Darken ONLY the top header bar so white title & subtitle stay clearly readable */
+html body .container > :first-child:not(#dashboardView):not(#profileView):not(.card):not(.tos-unified-card),
+html body > header,
+html body > div > header {
+  background: rgba(9, 13, 24, 0.15) !important;
+  background-image: none !important;
+}
+/* Flowing RGB gradient + dark contrast shadow for Motto text */
+@keyframes tosRgbMottoFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+
+.tos-rgb-motto,
+html body [id*="motto" i]:not(input):not(textarea):not(label):not(:has(input, textarea)),
+html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input, textarea)) {
+  display: inline-block !important;
+  width: fit-content !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+  background: linear-gradient(
+    90deg,
+    #ff2a85,
+    #ff7b00,
+    #ffd500,
+    #00f59b,
+    #00b8ff,
+    #b84dff,
+    #ff2a85
+  ) !important;
+  background-size: 300% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 8px rgba(0, 184, 255, 0.35)) !important;
+  animation: tosRgbMottoFlow 4s linear infinite !important;
 }
   </style>
 </head>
@@ -5316,6 +5449,107 @@ function stopWallpaperSlideshow() {
         card.style.setProperty("background-image", "none", "important");
       });
     });
+   // Auto-sync --card-glow-color RGB with the live wallpaper accent on both Dashboard & Profile
+    (function syncCardGlowWithWallpaper() {
+      let lastRGB = "";
+
+      function parseRGB(colorStr) {
+        if (!colorStr) return null;
+        const nums = colorStr.match(/[\d.]+/g);
+        if (!nums || nums.length < 3) return null;
+        const r = Math.round(Number(nums[0]));
+        const g = Math.round(Number(nums[1]));
+        const b = Math.round(Number(nums[2]));
+        const a = nums.length >= 4 ? Number(nums[3]) : 1;
+        if (a < 0.1 || (r < 15 && g < 15 && b < 15) || (r > 245 && g > 245 && b > 245)) {
+          return null;
+        }
+        return `${r}, ${g}, ${b}`;
+      }
+
+      function updateGlowRGB() {
+        const rootStyles = getComputedStyle(document.documentElement);
+        const varRGB =
+          parseRGB(rootStyles.getPropertyValue("--accent-rgb")) ||
+          parseRGB(rootStyles.getPropertyValue("--accent")) ||
+          parseRGB(rootStyles.getPropertyValue("--theme-color"));
+
+        const visibleCard = Array.from(
+          document.querySelectorAll("#profileView .card, #dashboardView .card, .card")
+        ).find((el) => el.offsetParent !== null);
+
+        const activeTab = document.querySelector(
+          "#tabProfileBtn.active, #tabDashboardBtn.active, .nav-tab-btn.active"
+        );
+        const container = document.querySelector(".container");
+
+        const nextRGB =
+          varRGB ||
+          (visibleCard && parseRGB(visibleCard.style.borderColor)) ||
+          (container && parseRGB(container.style.borderColor)) ||
+          (activeTab && parseRGB(getComputedStyle(activeTab).backgroundColor)) ||
+          (container && parseRGB(getComputedStyle(container).borderTopColor));
+
+        if (nextRGB && nextRGB !== lastRGB) {
+          lastRGB = nextRGB;
+          document.documentElement.style.setProperty("--card-glow-color", nextRGB);
+        }
+      }
+
+      function scheduleSync() {
+        updateGlowRGB();
+        requestAnimationFrame(updateGlowRGB);
+        setTimeout(updateGlowRGB, 120);
+        setTimeout(updateGlowRGB, 450);
+      }
+
+      window.addEventListener("DOMContentLoaded", scheduleSync);
+      window.addEventListener("load", scheduleSync, true);
+      document.addEventListener("click", scheduleSync);
+
+      const obs = new MutationObserver(scheduleSync);
+      [
+        document.documentElement,
+        document.body,
+        document.querySelector(".container"),
+        document.querySelector("#dashboardView"),
+        document.querySelector("#profileView")
+      ]
+        .filter(Boolean)
+        .forEach((el) => obs.observe(el, { attributes: true, attributeFilter: ["style", "class"] }));
+    })();
+   // Apply .tos-rgb-motto immediately on load and whenever the Motto text renders/updates
+    (function applyRgbToMotto() {
+      function tagMottoElements() {
+        const mottoInput = document.querySelector('input[id*="motto" i], input[placeholder*="motto" i]');
+        const currentMotto = (mottoInput && mottoInput.value.trim()) || "Beat yesterday. Win Tomorrow!";
+
+        document.querySelectorAll("p, span, div, small, h1, h2, h3, h4").forEach((el) => {
+          if (el.children.length > 0 || el.classList.contains("tos-rgb-motto")) return;
+          const text = el.textContent.trim();
+          if (
+            text &&
+            (text.toLowerCase() === currentMotto.toLowerCase() ||
+              /beat yesterday\.\s*win tomorrow!/i.test(text))
+          ) {
+            el.classList.add("tos-rgb-motto");
+          }
+        });
+      }
+
+      tagMottoElements();
+      window.addEventListener("DOMContentLoaded", tagMottoElements);
+      window.addEventListener("load", tagMottoElements);
+      document.addEventListener("input", tagMottoElements);
+
+      if (document.body) {
+        new MutationObserver(tagMottoElements).observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true
+        });
+      }
+    })();
   </script>
 
   <div id="photoLightbox" onclick="this.classList.remove('active')">
