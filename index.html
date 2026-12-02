@@ -2223,7 +2223,7 @@
 }
 /* KEY HIGHLIGHTS & NOTES: COMPACT SCROLLABLE BOX + PINNED DELETE BUTTON */
 #dashboardView .card:has(input[placeholder*="takeaway" i]) {
-  overflow: hidden !important;
+  overflow: visible !important;
 }
 
 #dashboardView .card:has(input[placeholder*="takeaway" i]) > :nth-child(3) {
@@ -2617,8 +2617,12 @@ html body #profileView > div:not(.card):not(section) {
   box-shadow: none !important;
 }
 
-/* Uniform transparency, NO blur, and NO hover press/bounce across ALL Dashboard & Profile cards */
+/* Uniform transparency, NO blur, and NO hover movement across ALL Dashboard & Profile cards */
+html body header.dashboard-header,
 html body .tos-unified-card,
+html body #dashboardView .tos-unified-card,
+html body #dashboardView [id*="note" i].tos-unified-card,
+html body #dashboardView [id*="highlight" i].tos-unified-card,
 html body #dashboardView > *,
 html body #dashboardView .card,
 html body #dashboardView section.card,
@@ -2626,11 +2630,9 @@ html body #profileView > .card,
 html body #profileView > section,
 html body #profileView > div > .card,
 html body #profileView > div > section,
-html body #profileView .card > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)),
-html body #profileView section > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)) {
-  opacity: 1 !important;
+html body #profileView .lifetime-stat-box,
+html body #profileView .profile-best-box {
   content-visibility: visible !important;
-  transform: none !important;
   scale: none !important;
   translate: none !important;
   background: var(--unified-card-bg) !important;
@@ -2644,6 +2646,9 @@ html body #profileView section > div:not(:has(input, textarea, select, button, i
 
 /* Resting state (:not(:hover)): wallpaper-synced border & glow on Dashboard + all 12 Profile cards */
 html body .tos-unified-card:not(:hover),
+html body #dashboardView .tos-unified-card:not(:hover),
+html body #dashboardView [id*="note" i].tos-unified-card:not(:hover),
+html body #dashboardView [id*="highlight" i].tos-unified-card:not(:hover),
 html body #dashboardView > *:not(:hover),
 html body #dashboardView .card:not(:hover),
 html body #dashboardView section.card:not(:hover),
@@ -2651,9 +2656,8 @@ html body #profileView > .card:not(:hover),
 html body #profileView > section:not(:hover),
 html body #profileView > div > .card:not(:hover),
 html body #profileView > div > section:not(:hover),
-html body #profileView .card > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):not(:hover),
-html body #profileView section > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):not(:hover) {
-  animation: none !important;
+html body #profileView .lifetime-stat-box:not(:hover),
+html body #profileView .profile-best-box:not(:hover) {
   border-color: rgba(var(--card-glow-color), 0.9) !important;
   box-shadow:
     0 0 14px rgba(var(--card-glow-color), 0.45),
@@ -2697,8 +2701,8 @@ html body #profileView > .card:hover,
 html body #profileView > section:hover,
 html body #profileView > div > .card:hover,
 html body #profileView > div > section:hover,
-html body #profileView .card > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):hover,
-html body #profileView section > div:not(:has(input, textarea, select, button, img)) > div:not(:has(input, textarea, select, button, img)):hover {
+html body #profileView .lifetime-stat-box:hover,
+html body #profileView .profile-best-box:hover {
   animation: profileRgbGlow 2.2s linear infinite !important;
 }
 
@@ -2712,9 +2716,26 @@ html body #dashboardView > :nth-child(-n+2) > div {
   animation: none !important;
 }
 
-/* Allow Profile tab stagger animation only while .profile-cascade is active */
-html body #profileView.profile-cascade > .card:not(:hover) {
+/* Profile tab stagger animation when opening Profile */
+html body #profileView.profile-cascade > .card,
+html body #profileView.profile-cascade > section.card {
   animation: profileCardFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Opening cascade: Header first, then all Dashboard cards one by one on page load */
+html body:not(.intro-done) .container > header.dashboard-header {
+  animation: smoothCascadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both !important;
+}
+
+html body:not(.intro-done) #dashboardView > *,
+html body:not(.intro-done) #dashboardView > .card,
+html body:not(.intro-done) #dashboardView > section.card,
+html body:not(.intro-done) #dashboardView > .quote-card,
+html body:not(.intro-done) #dashboardView > .tos-unified-card {
+  animation-name: smoothCascadeIn !important;
+  animation-duration: 0.75s !important;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  animation-fill-mode: both !important;
 }
 
 /* Keep Quote & Live Scripture inner wrappers clean without touching outer card glow */
@@ -2737,14 +2758,10 @@ html body > div > header {
   background: rgba(9, 13, 24, 0.15) !important;
   background-image: none !important;
 }
-/* Flowing RGB gradient + dark contrast shadow for Motto text */
+/* Lightweight flowing RGB gradient for Motto text (no laggy drop-shadow animation) */
 @keyframes tosRgbMottoFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 300% 50%;
-  }
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
 }
 
 .tos-rgb-motto,
@@ -2754,23 +2771,54 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
   width: fit-content !important;
   font-weight: 700 !important;
   letter-spacing: 0.3px !important;
-  background: linear-gradient(
-    90deg,
-    #ff2a85,
-    #ff7b00,
-    #ffd500,
-    #00f59b,
-    #00b8ff,
-    #b84dff,
-    #ff2a85
-  ) !important;
+  background: linear-gradient(90deg, #ff2a85, #ff7b00, #ffd500, #00f59b, #00b8ff, #b84dff, #ff2a85) !important;
   background-size: 300% 100% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   color: transparent !important;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 8px rgba(0, 184, 255, 0.35)) !important;
   animation: tosRgbMottoFlow 4s linear infinite !important;
+}
+
+/* Crisp, zero-lag cycling RGB border & glow for today's calendar cell */
+@keyframes tosCalendarTodayRgb {
+  0%, 100% {
+    border-color: #ff2a85;
+    box-shadow: 0 0 16px rgba(255, 42, 133, 0.95), inset 0 0 14px rgba(255, 42, 133, 0.5);
+  }
+  33% {
+    border-color: #00f59b;
+    box-shadow: 0 0 16px rgba(0, 245, 155, 0.95), inset 0 0 14px rgba(0, 245, 155, 0.5);
+  }
+  66% {
+    border-color: #00b8ff;
+    box-shadow: 0 0 16px rgba(0, 184, 255, 0.95), inset 0 0 14px rgba(0, 184, 255, 0.5);
+  }
+}
+
+html body #calendarGrid .day-cell.today {
+  overflow: visible !important;
+  z-index: 3 !important;
+}
+
+html body #calendarGrid .day-cell.today::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -1px !important;
+  border-radius: inherit !important;
+  border-width: 2.5px !important;
+  border-style: solid !important;
+  pointer-events: none !important;
+  animation: tosCalendarTodayRgb 2.4s linear infinite !important;
+  z-index: 4 !important;
+}
+/* Sync the "S" in "Self Up" and separator dot with the active wallpaper accent */
+.brand-accent-s,
+.brand-dot {
+  color: var(--accent) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(var(--accent-rgb), 0.5) !important;
+  transition: color 0.8s ease, text-shadow 0.8s ease !important;
 }
   </style>
 </head>
@@ -2781,13 +2829,13 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
   <div class="container">
     <header class="dashboard-header">
       <div class="brand-group">
-        <img src="logo.png" alt="TOS Media" style="height: 44px; width: auto; object-fit: contain; flex-shrink: 0;" />
+        <img src="logo.png" alt="TOS Media" style="height: 70px; width: auto; object-fit: contain; flex-shrink: 0;" />
         <div class="brand-text-col">
-          <div class="brand-title-row">
-            <span class="brand-name">Self Up</span>
-            <span class="brand-dot">•</span>
-            <span class="user-greeting" id="headerGreeting">Hey Nitin</span>
-          </div>
+        <div class="brand-title-row">
+  <span class="brand-name"><span class="brand-accent-s">S</span>elf Up</span>
+  <span class="brand-dot">•</span>
+  <span class="user-greeting" id="headerGreeting">Hey Nitin</span>
+</div>
           <span class="brand-subtitle" id="headerSubtitle">Beat yesterday. Win tomorrow.</span>
         </div>
       </div>
@@ -2809,15 +2857,13 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
         </div>
 
       <div class="header-right-tools">
-        <div class="header-right-tools">
         <button type="button" class="sound-btn" id="wpModeToggleBtn" onclick="toggleWallpaperMode()" title="Switch to Online Wallpaper">
-          📁
+          🗃️
         </button>
         <button type="button" class="sound-btn" id="wpPauseBtn" onclick="toggleWallpaperPause()" title="Pause / Resume Wallpaper">
           ⏸️
         </button>
 
-        <div class="nav-tabs">
         <div class="nav-tabs">
           <button type="button" class="nav-tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">Dashboard</button>
           <button type="button" class="nav-tab-btn" id="tabProfileBtn" onclick="switchTab('profile')">Profile</button>
@@ -2858,11 +2904,11 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
       <section class="card card-full">
         <div class="card-title">
-          <div class="card-title-left">📖 Live Scripture</div>
-          <button type="button" class="cal-btn" id="fetchVerseBtn" style="font-size: 0.75rem; padding: 4px 8px;">New Verse</button>
+          <div class="card-title-left">📖 LIVE SCRIPTURE</div>
+          <button type="button" class="cal-btn" id="fetchVerseBtn" style="font-size: 0.75rem; padding: 4px 8px;">NEW VERSE</button>
         </div>
         <div id="liveVerseText" style="font-size: 0.88rem; color: #f1f5f9; font-style: italic; line-height: 1.4; margin-top: 4px;">
-          Loading scripture...
+          Loading scripture.🔃
         </div>
         <div id="liveVerseReference" style="font-size: 0.78rem; color: #38bdf8; font-weight: 600; margin-top: 6px; text-align: right;">
           —
@@ -2871,7 +2917,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
       <section class="card">
         <div class="card-title">
-          <div class="card-title-left">⚖️ Body Mass Index</div>
+          <div class="card-title-left">⚖️ BODY MASS INDEX</div>
         </div>
         <div class="bmi-toggle-row">
           <button type="button" class="bmi-tab active" id="tabMetric">Metric (cm / kg)</button>
@@ -2900,7 +2946,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
       <section class="card wisdom-card" style="display: flex; flex-direction: column; height: 100%;">
         <div class="card-title" style="margin-bottom: 10px;">
           <div class="card-title-left" style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
-            <span>💡</span> Key Highlights & Notes
+            <span>📝</span> KEY HIGHLIGHTS & NOTES
           </div>
         </div>
 
@@ -2917,7 +2963,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
       <section class="card">
         <div class="card-title">
-          <div class="card-title-left">📋 Today's Tasks</div>
+          <div class="card-title-left">📋 TODAY'S TASKS</div>
           <span id="taskCountBadge" style="font-size: 0.72rem; color: var(--text-muted);">0 completed</span>
         </div>
 
@@ -2938,7 +2984,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
       <section class="card">
         <div class="card-title">
-          <div class="card-title-left">⚔️ Daily Battle</div>
+          <div class="card-title-left">⚔️ DAILY BATTLE</div>
           <div class="win-rate-badge" id="winRateBadge">🎯 100% Win Rate</div>
         </div>
         <div class="battle-grid">
@@ -2963,7 +3009,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
       <section class="card card-full" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px;">
         <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0;">
           <div class="card-title-left" style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
-            <span>📊</span> Monthly Head-to-Head
+            <span>📊</span> MONTHLY HEAD TO HEAD
           </div>
           <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">Current vs Previous</span>
         </div>
@@ -2977,7 +3023,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
         </div>
         <div class="compare-boxes-grid">
           <div class="compare-side current-side" id="sideCurrent">
-            <div class="compare-side-title" id="sideCurrentTitle">Nov 2026</div>
+            <div class="compare-side-title" id="sideCurrentTitle">Novmember 2026</div>
             <div class="compare-stat-row">
               <span>Total Pts:</span><span id="sideCurrentPts">0</span>
             </div>
@@ -2990,7 +3036,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
           </div>
 
           <div class="compare-side" id="sidePrevious">
-            <div class="compare-side-title" id="sidePreviousTitle" style="color: #94a3b8;">Oct 2026</div>
+            <div class="compare-side-title" id="sidePreviousTitle" style="color: #94a3b8;">October 2026</div>
             <div class="compare-stat-row">
               <span>Total Pts:</span><span id="sidePreviousPts">0</span>
             </div>
@@ -3032,7 +3078,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
       <section class="card card-full">
         <div class="card-title">
-          <div class="card-title-left">📈 7-Day Performance Curve</div>
+          <div class="card-title-left">📈 7-DAYS PERFORMANCE GRAPH</div>
           <div class="chart-stats-badges">
             <span class="stat-badge" id="chartAvgBadge">Avg: 0 pts</span>
             <span class="stat-badge" id="chartBestBadge">Best: 0 pts</span>
@@ -3054,13 +3100,13 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
             <div class="profile-bests-grid">
               <div class="profile-best-box">
-                <div class="profile-best-label">📅 Best Day of the Month</div>
+                <div class="profile-best-label">📅 BEST DAY OF THE MONTH</div>
                 <div class="profile-best-value" id="bestDayDate">—</div>
                 <div class="profile-best-sub" id="bestDayPts">0 Pts</div>
               </div>
 
               <div class="profile-best-box">
-                <div class="profile-best-label">🔥 Best Month of the Year</div>
+                <div class="profile-best-label">🔥 BEST MONTH OF THE YEAR</div>
                 <div class="profile-best-value" id="bestMonthName">—</div>
                 <div class="profile-best-sub" id="bestMonthPts">0 Pts</div>
               </div>
@@ -3068,7 +3114,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
           </section>
       <section class="card">
         <div class="card-title">
-          <div class="card-title-left">👤 Personal Profile</div>
+          <div class="card-title-left">👤 PERSONAL PROFILE</div>
           <span id="profileSaveStatus" style="font-size: 0.74rem; color: var(--success); opacity: 0; transition: opacity 0.25s ease;">Saved!</span>
         </div>
 
@@ -3113,7 +3159,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
 
       <section class="card">
         <div class="card-title">
-          <div class="card-title-left">🏆 Lifetime Stats</div>
+          <div class="card-title-left">🏆 LIFETIME STATS</div>
           <span style="font-size: 0.72rem; color: var(--text-muted);">Auto-synced from records</span>
         </div>
 
@@ -3152,7 +3198,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
        
       <section class="card card-full">
         <div class="card-title">
-          <div class="card-title-left">📸 Daily Progress Slideshow</div>
+          <div class="card-title-left">📸 DAILY PROGRESS SLIDESHOW</div>
           <div class="slideshow-controls">
             <div class="slideshow-controls">
             <button type="button" class="cal-btn" id="slideYearFilterBtn" onclick="toggleSlideYearFilter()" title="Switch between Current Year and All Years" style="padding: 4px 10px; font-size: 0.74rem; font-weight: 700;">This Year</button>
@@ -3162,7 +3208,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
             <button type="button" class="cal-btn" id="slidePauseBtn" title="Pause / Play">⏸</button>
             <button type="button" class="cal-btn" id="slideNextBtn" title="Next">▶</button>
           </div>
-        </div>
+  
 
         <div class="slideshow-stage" id="profileSlideshowStage">
           <div id="profileSlideEmpty" class="slideshow-empty">
@@ -3215,11 +3261,7 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
     <source src="music.mp3" type="audio/mpeg" />
   </audio>
 
-  <div id="pwaUpdateToast" style="display: none; position: fixed; bottom: 24px; right: 24px; background: rgba(15, 23, 42, 0.52); border: 1px solid #38bdf8; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); padding: 12px 18px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 99999; color: #f8fafc; align-items: center; gap: 12px;">
-    <span style="font-size: 0.88rem;">✨ New update available!</span>
-    <button id="pwaReloadBtn" style="background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 0.8rem; cursor: pointer;">Refresh</button>
-  </div>
-
+  
   <script>
     async function resetAllData() {
       if (confirm("Reset all tracked days, tasks, and history? This cannot be undone.")) {
@@ -5056,12 +5098,10 @@ function syncThemeWithWallpaper(img) {
         const outR = Math.round(hue2rgb(p, q, h + 1 / 3) * 255);
         const outG = Math.round(hue2rgb(p, q, h) * 255);
         const outB = Math.round(hue2rgb(p, q, h - 1 / 3) * 255);
-
-        const root = document.documentElement;
-        root.style.setProperty("--accent", `rgb(${outR}, ${outG}, ${outB})`);
-        root.style.setProperty("--accent-rgb", `${outR}, ${outG}, ${outB}`);
-        root.style.setProperty("--accent", `rgb(${outR}, ${outG}, ${outB})`);
-        root.style.setProperty("--accent-rgb", `${outR}, ${outG}, ${outB}`);
+const root = document.documentElement;
+     root.style.setProperty("--accent", `rgb(${outR}, ${outG}, ${outB})`);
+     root.style.setProperty("--accent-rgb", `${outR}, ${outG}, ${outB}`);
+     root.style.setProperty("--card-glow-color", `${outR}, ${outG}, ${outB}`);
 
         // <-- PASTE THE BRIGHTNESS CHECK CODE HERE
 
@@ -5222,34 +5262,24 @@ function stopWallpaperSlideshow() {
   }
 }
 
-    // SINGLE SERVICE WORKER REGISTRATION
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").then((registration) => {
-          console.log("SW Registered!", registration);
-          registration.onupdatefound = () => {
-            const newWorker = registration.installing;
-            if (!newWorker) return;
-            newWorker.onstatechange = () => {
-              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                const toast = document.getElementById("pwaUpdateToast");
-                const reloadBtn = document.getElementById("pwaReloadBtn");
-                if (toast && reloadBtn) {
-                  toast.style.display = "flex";
-                  reloadBtn.onclick = () => {
-                    newWorker.postMessage({ type: "SKIP_WAITING" });
-                  };
-                }
-              }
-            };
-          };
-        }).catch(err => console.error("SW Registration Failed:", err));
-      });
+   // SINGLE SERVICE WORKER REGISTRATION (SILENT AUTO-UPDATE)
+      if ("serviceWorker" in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
 
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        window.location.reload();
-      });
-    }
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then((registration) => {
+              console.log("SW Registered!", registration);
+            })
+            .catch((err) => console.error("SW Registration Failed:", err));
+        });
+      }
 
   window.addEventListener("DOMContentLoaded", () => {
       updateWpModeBtn();
@@ -5449,45 +5479,30 @@ function stopWallpaperSlideshow() {
         card.style.setProperty("background-image", "none", "important");
       });
     });
-   // Auto-sync --card-glow-color RGB with the live wallpaper accent on both Dashboard & Profile
-    (function syncCardGlowWithWallpaper() {
+   // Lightweight UI sync: wallpaper glow, RGB motto, and RGB current calendar day (zero background polling)
+    (function initTosUiEffects() {
       let lastRGB = "";
+      const monthNames = [
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"
+      ];
 
       function parseRGB(colorStr) {
         if (!colorStr) return null;
         const nums = colorStr.match(/[\d.]+/g);
         if (!nums || nums.length < 3) return null;
-        const r = Math.round(Number(nums[0]));
-        const g = Math.round(Number(nums[1]));
-        const b = Math.round(Number(nums[2]));
+        const [r, g, b] = nums.slice(0, 3).map((n) => Math.round(Number(n)));
         const a = nums.length >= 4 ? Number(nums[3]) : 1;
-        if (a < 0.1 || (r < 15 && g < 15 && b < 15) || (r > 245 && g > 245 && b > 245)) {
-          return null;
-        }
+        if (a < 0.1 || (r < 15 && g < 15 && b < 15) || (r > 245 && g > 245 && b > 245)) return null;
         return `${r}, ${g}, ${b}`;
       }
 
-      function updateGlowRGB() {
-        const rootStyles = getComputedStyle(document.documentElement);
-        const varRGB =
-          parseRGB(rootStyles.getPropertyValue("--accent-rgb")) ||
-          parseRGB(rootStyles.getPropertyValue("--accent")) ||
-          parseRGB(rootStyles.getPropertyValue("--theme-color"));
-
-        const visibleCard = Array.from(
-          document.querySelectorAll("#profileView .card, #dashboardView .card, .card")
-        ).find((el) => el.offsetParent !== null);
-
-        const activeTab = document.querySelector(
-          "#tabProfileBtn.active, #tabDashboardBtn.active, .nav-tab-btn.active"
-        );
+      function syncGlow() {
+        const card = document.querySelector("#dashboardView .card, #profileView .card, .card");
         const container = document.querySelector(".container");
-
         const nextRGB =
-          varRGB ||
-          (visibleCard && parseRGB(visibleCard.style.borderColor)) ||
+          (card && parseRGB(card.style.borderColor)) ||
           (container && parseRGB(container.style.borderColor)) ||
-          (activeTab && parseRGB(getComputedStyle(activeTab).backgroundColor)) ||
           (container && parseRGB(getComputedStyle(container).borderTopColor));
 
         if (nextRGB && nextRGB !== lastRGB) {
@@ -5496,59 +5511,81 @@ function stopWallpaperSlideshow() {
         }
       }
 
-      function scheduleSync() {
-        updateGlowRGB();
-        requestAnimationFrame(updateGlowRGB);
-        setTimeout(updateGlowRGB, 120);
-        setTimeout(updateGlowRGB, 450);
-      }
-
-      window.addEventListener("DOMContentLoaded", scheduleSync);
-      window.addEventListener("load", scheduleSync, true);
-      document.addEventListener("click", scheduleSync);
-
-      const obs = new MutationObserver(scheduleSync);
-      [
-        document.documentElement,
-        document.body,
-        document.querySelector(".container"),
-        document.querySelector("#dashboardView"),
-        document.querySelector("#profileView")
-      ]
-        .filter(Boolean)
-        .forEach((el) => obs.observe(el, { attributes: true, attributeFilter: ["style", "class"] }));
-    })();
-   // Apply .tos-rgb-motto immediately on load and whenever the Motto text renders/updates
-    (function applyRgbToMotto() {
-      function tagMottoElements() {
+      function syncMotto() {
         const mottoInput = document.querySelector('input[id*="motto" i], input[placeholder*="motto" i]');
         const currentMotto = (mottoInput && mottoInput.value.trim()) || "Beat yesterday. Win Tomorrow!";
-
-        document.querySelectorAll("p, span, div, small, h1, h2, h3, h4").forEach((el) => {
+        document.querySelectorAll("p, span, div, small").forEach((el) => {
           if (el.children.length > 0 || el.classList.contains("tos-rgb-motto")) return;
           const text = el.textContent.trim();
-          if (
-            text &&
-            (text.toLowerCase() === currentMotto.toLowerCase() ||
-              /beat yesterday\.\s*win tomorrow!/i.test(text))
-          ) {
+          if (text && (text.toLowerCase() === currentMotto.toLowerCase() || /beat yesterday\.\s*win tomorrow!/i.test(text))) {
             el.classList.add("tos-rgb-motto");
           }
         });
       }
 
-      tagMottoElements();
-      window.addEventListener("DOMContentLoaded", tagMottoElements);
-      window.addEventListener("load", tagMottoElements);
-      document.addEventListener("input", tagMottoElements);
+      function syncCalendarToday() {
+        const now = new Date();
+        const todayDate = String(now.getDate());
+        const currentMonthYear = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
 
-      if (document.body) {
-        new MutationObserver(tagMottoElements).observe(document.body, {
-          childList: true,
-          subtree: true,
-          characterData: true
+        document.querySelectorAll(".tos-calendar-today").forEach((el) => el.classList.remove("tos-calendar-today"));
+
+        const heading = Array.from(document.querySelectorAll("h1, h2, h3, h4, span, div")).find(
+          (el) => el.children.length === 0 && el.textContent.trim().toLowerCase() === currentMonthYear
+        );
+        if (!heading) return;
+
+        const calendarCard = heading.closest(".card, section") || heading.parentElement.parentElement;
+        if (!calendarCard) return;
+
+        const grid = Array.from(calendarCard.querySelectorAll("div")).find(
+          (el) => el.children.length >= 28 && el.children.length <= 42
+        );
+        const maxTileWidth = calendarCard.offsetWidth * 0.25;
+        const pool = grid
+          ? Array.from(grid.children)
+          : Array.from(calendarCard.querySelectorAll("div, button")).filter(
+              (el) => el.offsetWidth >= 45 && el.offsetWidth <= maxTileWidth && el.offsetHeight >= 45
+            );
+
+        const todayTile = pool.find((tile) => {
+          if (parseFloat(getComputedStyle(tile).opacity) < 0.75) return false;
+          const match = tile.textContent.trim().match(/^\d+/);
+          return match && match[0] === todayDate;
         });
+
+        if (todayTile) {
+          todayTile.classList.add("tos-calendar-today");
+        }
       }
+
+  function syncHighlightCard() {
+     const wisdomCard = document.querySelector("#dashboardView .wisdom-card");
+     if (wisdomCard) {
+       wisdomCard.style.removeProperty("border-color");
+       wisdomCard.style.removeProperty("box-shadow");
+       wisdomCard.classList.add("tos-unified-card");
+     }
+   }
+
+   function runAllSyncs() {
+     syncGlow();
+     syncMotto();
+     syncCalendarToday();
+     syncHighlightCard();
+   }
+      window.addEventListener("DOMContentLoaded", () => {
+        runAllSyncs();
+        setTimeout(runAllSyncs, 200);
+      });
+    
+      window.addEventListener("load", runAllSyncs);
+      document.addEventListener("input", syncMotto);
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("button, select, input")) {
+          setTimeout(runAllSyncs, 120);
+        }
+      });
     })();
   </script>
 
