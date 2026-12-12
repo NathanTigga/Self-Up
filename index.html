@@ -8,6 +8,9 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/dist/umd.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #090d16;
@@ -2357,9 +2360,10 @@ body:not(.intro-done) #dashboardView > *:nth-child(12) { animation-delay: 2.41s 
 
 /* Glowing border on active month date cards */
 #calendarGrid .day-cell:not(.other-month) {
+  contain: layout style paint;
   border: 1.5px solid rgba(var(--month-rgb), 0.65) !important;
   box-shadow:
-    0 0 100px rgba(var(--month-rgb), 0.35),
+    0 0 14px rgba(var(--month-rgb), 0.35),
     inset 0 0 10px rgba(var(--month-rgb), 0.14) !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
 }
@@ -2780,38 +2784,32 @@ html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input,
   animation: tosRgbMottoFlow 4s linear infinite !important;
 }
 
-/* Crisp, zero-lag cycling RGB border & glow for today's calendar cell */
-@keyframes tosCalendarTodayRgb {
-  0%, 100% {
-    border-color: #ff2a85;
-    box-shadow: 0 0 16px rgba(255, 42, 133, 0.95), inset 0 0 14px rgba(255, 42, 133, 0.5);
-  }
-  33% {
-    border-color: #00f59b;
-    box-shadow: 0 0 16px rgba(0, 245, 155, 0.95), inset 0 0 14px rgba(0, 245, 155, 0.5);
-  }
-  66% {
-    border-color: #00b8ff;
-    box-shadow: 0 0 16px rgba(0, 184, 255, 0.95), inset 0 0 14px rgba(0, 184, 255, 0.5);
-  }
+/* GPU-composited RGB cycle for today's cell (zero main-thread repaint) */
+@keyframes tosTodayGpuHue {
+  0%   { filter: hue-rotate(0deg) brightness(1.15); }
+  100% { filter: hue-rotate(360deg) brightness(1.15); }
 }
 
-html body #calendarGrid .day-cell.today {
-  overflow: visible !important;
-  z-index: 3 !important;
+html body #calendarGrid .day-cell.today,
+html body #calendarGrid .day-cell.tos-calendar-today {
+  contain: layout style paint !important;
+  border: 2px solid #00f5ff !important;
+  box-shadow:
+    0 0 12px rgba(0, 245, 255, 0.85),
+    inset 0 0 14px rgba(0, 245, 255, 0.45) !important;
+  will-change: filter;
+  animation: tosTodayGpuHue 4s linear infinite !important;
 }
 
-html body #calendarGrid .day-cell.today::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: -1px !important;
-  border-radius: inherit !important;
-  border-width: 2.5px !important;
-  border-style: solid !important;
-  pointer-events: none !important;
-  animation: tosCalendarTodayRgb 2.4s linear infinite !important;
-  z-index: 4 !important;
+html body #calendarGrid .day-cell.today::before,
+html body #calendarGrid .day-cell.tos-calendar-today::before {
+  content: none !important;
+}
+
+html body #calendarGrid .day-cell.today .day-num,
+html body #calendarGrid .day-cell.tos-calendar-today .day-num {
+  color: #00f5ff !important;
+  text-shadow: 0 0 10px rgba(0, 245, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.9) !important;
 }
 /* Sync the "S" in "Self Up" and separator dot with the active wallpaper accent */
 .brand-accent-s,
@@ -2819,6 +2817,584 @@ html body #calendarGrid .day-cell.today::before {
   color: var(--accent) !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(var(--accent-rgb), 0.5) !important;
   transition: color 0.8s ease, text-shadow 0.8s ease !important;
+}
+/* CATEGORY ANALYTICS & YEARLY CONSISTENCY HEATMAP */
+#analyticsHeatmapCard {
+  padding: 22px 24px !important;
+  gap: 16px !important;
+}
+
+.tos-analytics-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tos-analytics-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tos-analytics-summary .stat-badge {
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(9, 13, 24, 0.55);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  color: #f8fafc;
+}
+
+.tos-heatmap-hover-readout {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  min-height: 1.3em;
+}
+
+.tos-cat-bar-wrap {
+  width: 100%;
+  height: 22px;
+  background: rgba(9, 13, 24, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+}
+
+.tos-cat-segment {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
+}
+
+.tos-cat-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+}
+
+.tos-cat-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(9, 13, 24, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.tos-cat-chip-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tos-cat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tos-cat-chip-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.tos-heatmap-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-rgb), 0.65) rgba(15, 23, 42, 0.25);
+}
+
+.tos-heatmap-layout {
+  display: grid;
+  width: 100%;
+  min-width: 780px;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: 22px auto;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+
+.tos-heatmap-months {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.tos-heatmap-weekdays {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  align-items: center;
+}
+
+.tos-heatmap-grid {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+/* PROFILE HEATMAP MONTHLY COLORS (MATCHING MAIN CALENDAR) */
+.tos-hm-cell[data-month="0"]  { --month-color: #38bdf8; --month-rgb: 56, 189, 248; }  /* Jan - Ice Blue */
+.tos-hm-cell[data-month="1"]  { --month-color: #fb7185; --month-rgb: 251, 113, 133; } /* Feb - Rose Pink */
+.tos-hm-cell[data-month="2"]  { --month-color: #34d399; --month-rgb: 52, 211, 153; }  /* Mar - Emerald */
+.tos-hm-cell[data-month="3"]  { --month-color: #a78bfa; --month-rgb: 167, 139, 250; } /* Apr - Lavender */
+.tos-hm-cell[data-month="4"]  { --month-color: #fbbf24; --month-rgb: 251, 191, 36; }  /* May - Amber Gold */
+.tos-hm-cell[data-month="5"]  { --month-color: #fb923c; --month-rgb: 251, 146, 60; }  /* Jun - Sunset Orange */
+.tos-hm-cell[data-month="6"]  { --month-color: #2dd4bf; --month-rgb: 45, 212, 191; }  /* Jul - Turquoise */
+.tos-hm-cell[data-month="7"]  { --month-color: #f472b6; --month-rgb: 244, 114, 182; } /* Aug - Magenta */
+.tos-hm-cell[data-month="8"]  { --month-color: #a3e635; --month-rgb: 163, 230, 53; }  /* Sep - Lime */
+.tos-hm-cell[data-month="9"]  { --month-color: #f87171; --month-rgb: 248, 113, 113; } /* Oct - Crimson */
+.tos-hm-cell[data-month="10"] { --month-color: #60a5fa; --month-rgb: 96, 165, 250; }  /* Nov - Electric Blue */
+.tos-hm-cell[data-month="11"] { --month-color: #fde047; --month-rgb: 253, 224, 71; }  /* Dec - Gold */
+
+.tos-hm-cell {
+  --month-color: var(--accent);
+  --month-rgb: var(--accent-rgb);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 5px;
+  background: rgba(9, 13, 24, 0.42);
+  border: 1.5px solid rgba(var(--month-rgb), 0.85);
+  box-shadow:
+    inset 0 0 8px rgba(var(--month-rgb), 0.38),
+    0 0 7px rgba(var(--month-rgb), 0.55);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.tos-hm-cell.is-empty {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.tos-hm-cell:not(.is-empty):hover {
+  transform: scale(1.24);
+  border-color: var(--month-color);
+  box-shadow:
+    inset 0 0 12px rgba(var(--month-rgb), 0.55),
+    0 0 14px rgba(var(--month-rgb), 0.85);
+  z-index: 2;
+}
+
+.tos-hm-cell.lvl-1 {
+  background: rgba(var(--month-rgb), 0.32);
+  border-color: var(--month-color);
+  box-shadow:
+    inset 0 0 10px rgba(var(--month-rgb), 0.55),
+    0 0 10px rgba(var(--month-rgb), 0.65);
+}
+
+.tos-hm-cell.lvl-2 {
+  background: rgba(var(--month-rgb), 0.55);
+  border-color: var(--month-color);
+  box-shadow:
+    inset 0 0 12px rgba(var(--month-rgb), 0.7),
+    0 0 12px rgba(var(--month-rgb), 0.75);
+}
+
+.tos-hm-cell.lvl-3 {
+  background: rgba(var(--month-rgb), 0.8);
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 0 10px rgba(255, 255, 255, 0.35),
+    0 0 14px rgba(var(--month-rgb), 0.85);
+}
+
+.tos-hm-cell.lvl-4 {
+  background: var(--month-color);
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 0 10px rgba(255, 255, 255, 0.5),
+    0 0 16px rgba(var(--month-rgb), 0.95);
+}
+.tos-heatmap-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(248, 250, 252, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.tos-heatmap-scale {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tos-heatmap-scale .tos-hm-cell {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+@media (max-width: 520px) {
+  div:has(> select:nth-of-type(4)) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 0 4px !important;
+    box-sizing: border-box !important;
+  }
+
+  div:has(> select:nth-of-type(4)) > select {
+    flex: 0 1 auto !important;
+    max-width: 46% !important;
+    min-width: 0 !important;
+    font-size: 0.78rem !important;
+    padding: 5px 8px !important;
+  }
+
+  div:has(> select:nth-of-type(4)) > span,
+  div:has(> select:nth-of-type(4)) > div {
+    flex-basis: 100% !important;
+    text-align: center !important;
+    margin: 2px 0 !important;
+  }
+  /* Keep all 7 calendar columns & weekday headers inside the card on mobile */
+  *:has(> #calendarGrid) {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  *:has(+ #calendarGrid),
+  #calendarGrid {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #calendarGrid .day-cell {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 46px !important;
+    padding: 3px 1px !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  #calendarGrid .day-cell .day-num {
+    font-size: 0.95rem !important;
+    line-height: 1.05 !important;
+  }
+
+  #calendarGrid .day-cell span:not(.day-num) {
+    font-size: 0.62rem !important;
+    line-height: 1 !important;
+  }
+  /* Keep "December 2026" on a single line with space before the prev/next buttons */
+  *:has(> #calendarGrid) > *:first-child {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: relative !important;
+    margin-bottom: 10px !important;
+  }
+
+  *:has(> #calendarGrid) > *:first-child > * {
+    position: static !important;
+    transform: none !important;
+  }
+
+  *:has(> #calendarGrid) > *:first-child > *:first-child {
+    font-size: 1.05rem !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  *:has(> #calendarGrid) > *:first-child > *:last-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  *:has(> #calendarGrid) > *:first-child button {
+    position: static !important;
+    flex-shrink: 0 !important;
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+  }
+  /* Smooth touch swipe & visible scrollbar for the 53-week Profile heatmap */
+  div:has(> table),
+  div[style*="overflow-x"] {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  div[style*="overflow-x"]::-webkit-scrollbar {
+    height: 5px !important;
+  }
+
+  div[style*="overflow-x"]::-webkit-scrollbar-thumb {
+    background: var(--accent, #38bdf8) !important;
+    border-radius: 999px !important;
+  }
+  /* Horizontal scroll container for the 53-week Profile heatmap */
+  div:has(> #yearlyHeatmapGrid) {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--accent, #38bdf8) rgba(255, 255, 255, 0.08) !important;
+    padding-bottom: 6px !important;
+    cursor: grab;
+  }
+
+  div:has(> #yearlyHeatmapGrid):active {
+    cursor: grabbing;
+  }
+
+  div:has(> #yearlyHeatmapGrid)::-webkit-scrollbar {
+    height: 6px !important;
+  }
+
+  div:has(> #yearlyHeatmapGrid)::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 999px !important;
+  }
+
+  div:has(> #yearlyHeatmapGrid)::-webkit-scrollbar-thumb {
+    background: var(--accent, #38bdf8) !important;
+    border-radius: 999px !important;
+  }
+}
+/* Keep 7-day chart labels & neon curve readable over bright wallpapers */
+div:has(> #curveCanvas) {
+  background: rgba(6, 10, 20, 0.72) !important;
+  border-radius: 12px !important;
+  padding: 6px 4px !important;
+  box-sizing: border-box !important;
+}
+/* DIARY TAB STYLES */
+html body #diaryView {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#diaryView .card {
+  background: rgba(var(--accent-rgb), 0.08) !important;
+  transition: background-color 0.8s ease !important;
+}
+
+#diaryDateInput {
+  color-scheme: dark;
+}
+
+html body #diaryView > .card:not(:hover) {
+  border-color: rgba(var(--card-glow-color), 0.9) !important;
+  box-shadow:
+    0 0 14px rgba(var(--card-glow-color), 0.45),
+    0 0 28px rgba(var(--card-glow-color), 0.22),
+    inset 0 0 12px rgba(var(--card-glow-color), 0.16) !important;
+}
+
+#diaryView.profile-cascade > .card {
+  animation: profileCardFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.diary-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.diary-font-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.diary-font-pill {
+  background: rgba(11, 17, 30, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.diary-font-pill.active {
+  background: rgba(var(--accent-rgb), 0.25);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.35);
+}
+
+.diary-editor-textarea {
+  width: 100%;
+  min-height: 230px;
+  resize: vertical;
+  background: rgba(9, 13, 24, 0.62) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.4) !important;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #f8fafc;
+  line-height: 1.7;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.diary-editor-textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.3);
+}
+
+.diary-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.diary-date-pill.is-past {
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  color: #d8b4fe;
+}
+
+.diary-date-pill.is-today {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+
+.diary-date-pill.is-future {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+.diary-entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.diary-entry-card {
+  background: rgba(9, 13, 24, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diary-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diary-entry-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.diary-entry-body {
+  color: rgba(248, 250, 252, 0.92);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Clear gap below the top header bar + wider vertical gap between cards */
+header.dashboard-header {
+  margin-bottom: 20px !important;
+}
+
+#dashboardView,
+#profileView,
+#diaryView {
+  row-gap: 26px !important;
+  column-gap: 20px !important;
+}
+
+@media (max-width: 768px) {
+  header.dashboard-header {
+    margin-bottom: 14px !important;
+  }
+
+  #dashboardView,
+  #profileView,
+  #diaryView {
+    row-gap: 16px !important;
+    column-gap: 12px !important;
+  }
 }
   </style>
 </head>
@@ -2867,6 +3443,7 @@ html body #calendarGrid .day-cell.today::before {
         <div class="nav-tabs">
           <button type="button" class="nav-tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">Dashboard</button>
           <button type="button" class="nav-tab-btn" id="tabProfileBtn" onclick="switchTab('profile')">Profile</button>
+          <button type="button" class="nav-tab-btn" id="tabDiaryBtn" onclick="switchTab('diary')">Diary</button>
         </div>
 
         <button type="button" class="sound-btn" id="musicToggleBtn" title="Play / Pause Music">
@@ -3195,7 +3772,55 @@ html body #calendarGrid .day-cell.today::before {
           </div>
         </div>
       </section>
-       
+      
+      <section class="card card-full" id="analyticsHeatmapCard">
+     <div class="card-title">
+       <div class="card-title-left">📊 CATEGORY ANALYTICS & CONSISTENCY</div>
+       <div class="tos-analytics-controls">
+         <select id="catAnalyticsRange" class="mhh-select" onchange="renderAnalyticsAndHeatmap()" aria-label="Category Range">
+           <option value="month" selected>This Month</option>
+           <option value="year">Selected Year</option>
+           <option value="all">All Time</option>
+         </select>
+         <select id="heatmapYearSelect" class="mhh-select" onchange="renderAnalyticsAndHeatmap()" aria-label="Heatmap Year"></select>
+       </div>
+     </div>
+
+     <div class="tos-analytics-summary">
+       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+         <span class="stat-badge" id="hmActiveDaysBadge">Active: 0 days</span>
+         <span class="stat-badge" id="hmCurrentStreakBadge">Streak: 0d</span>
+         <span class="stat-badge" id="hmBestStreakBadge">Best Streak: 0d</span>
+       </div>
+       <div class="tos-heatmap-hover-readout" id="heatmapHoverReadout">Hover a square to inspect • Click to open day</div>
+     </div>
+
+     <div class="tos-cat-bar-wrap" id="categoryStackedBar"></div>
+     <div class="tos-cat-legend" id="categoryLegendGrid"></div>
+
+     <div class="tos-heatmap-scroll" style="margin-top: 8px;">
+       <div class="tos-heatmap-layout">
+         <div class="tos-heatmap-months" id="heatmapMonthsRow"></div>
+         <div class="tos-heatmap-weekdays">
+           <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+         </div>
+         <div class="tos-heatmap-grid" id="yearlyHeatmapGrid"></div>
+       </div>
+     </div>
+
+     <div class="tos-heatmap-footer">
+       <span id="heatmapTotalYearPts">0 total points in selected year</span>
+       <div class="tos-heatmap-scale">
+         <span>Less</span>
+         <span class="tos-hm-cell" style="cursor: default;"></span>
+         <span class="tos-hm-cell lvl-1" style="cursor: default;"></span>
+         <span class="tos-hm-cell lvl-2" style="cursor: default;"></span>
+         <span class="tos-hm-cell lvl-3" style="cursor: default;"></span>
+         <span class="tos-hm-cell lvl-4" style="cursor: default;"></span>
+         <span>More</span>
+       </div>
+     </div>
+   </section>
       <section class="card card-full">
         <div class="card-title">
   <div class="card-title-left">📸 DAILY PROGRESS SLIDESHOW</div>
@@ -3230,7 +3855,92 @@ html body #calendarGrid .day-cell.today::before {
         </div>
       </section>
     </div>
-  </div>
+
+  <!-- DIARY VIEW -->
+    <div class="dashboard-grid" id="diaryView" style="display: none;">
+      <section class="card card-full" id="diaryEditorCard">
+        <div class="card-title">
+          <div class="card-title-left">📔 SPECIAL MOMENTS & STORY DIARY</div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="diaryTimelineBadge" class="diary-date-pill is-today">Today</span>
+            <span id="diarySaveStatus" style="font-size: 0.76rem; color: var(--success); font-weight: 700; opacity: 0; transition: opacity 0.25s ease;">Saved!</span>
+          </div>
+        </div>
+
+        <div class="diary-toolbar">
+          <div class="profile-field-group">
+            <label class="profile-label" for="diaryDateInput">Special Date (Past or Future)</label>
+            <input type="date" id="diaryDateInput" class="task-input" onchange="updateDiaryDateBadge()" />
+          </div>
+
+          <div class="profile-field-group">
+            <label class="profile-label" for="diaryTagSelect">Chapter / Moment Type</label>
+            <select id="diaryTagSelect" class="mhh-select" style="height: 42px; width: 100%;">
+              <option value="✨ Core Memory">✨ Core Memory</option>
+              <option value="🏆 Milestone / Win">🏆 Milestone / Win</option>
+              <option value="🚀 Future Vision">🚀 Future Vision</option>
+              <option value="🙏 Gratitude">🙏 Gratitude</option>
+              <option value="💡 Life Lesson">💡 Life Lesson</option>
+            </select>
+          </div>
+
+          <div class="profile-field-group">
+            <label class="profile-label" for="diaryFontSelect">Writing Font</label>
+            <select id="diaryFontSelect" class="mhh-select" style="height: 42px; width: 100%;" onchange="applyDiaryEditorFont(this.value)">
+              <option value="Inter">Modern Clean (Inter)</option>
+              <option value="Lora">Storybook Serif (Lora)</option>
+              <option value="Playfair Display">Editorial (Playfair)</option>
+              <option value="Caveat">Handwritten Journal (Caveat)</option>
+              <option value="Dancing Script">Calligraphy Script (Dancing)</option>
+              <option value="JetBrains Mono">Typewriter Mono (JetBrains)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="diary-font-pills" id="diaryFontPills">
+          <button type="button" class="diary-font-pill active" data-font="Inter" style="font-family: 'Inter', sans-serif;" onclick="applyDiaryEditorFont('Inter')">Clean</button>
+          <button type="button" class="diary-font-pill" data-font="Lora" style="font-family: 'Lora', serif;" onclick="applyDiaryEditorFont('Lora')">Storybook</button>
+          <button type="button" class="diary-font-pill" data-font="Playfair Display" style="font-family: 'Playfair Display', serif;" onclick="applyDiaryEditorFont('Playfair Display')">Editorial</button>
+          <button type="button" class="diary-font-pill" data-font="Caveat" style="font-family: 'Caveat', cursive; font-size: 0.98rem;" onclick="applyDiaryEditorFont('Caveat')">Handwritten</button>
+          <button type="button" class="diary-font-pill" data-font="Dancing Script" style="font-family: 'Dancing Script', cursive; font-size: 0.95rem;" onclick="applyDiaryEditorFont('Dancing Script')">Script</button>
+          <button type="button" class="diary-font-pill" data-font="JetBrains Mono" style="font-family: 'JetBrains Mono', monospace;" onclick="applyDiaryEditorFont('JetBrains Mono')">Typewriter</button>
+        </div>
+
+        <div class="profile-field-group">
+          <label class="profile-label" for="diaryTitleInput">Chapter / Event Title</label>
+          <input type="text" id="diaryTitleInput" class="task-input" placeholder="e.g. The day everything changed, or my 2027 vision..." />
+        </div>
+
+        <div class="profile-field-group">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="profile-label" for="diaryContentInput">Your Story</label>
+            <span id="diaryWordCount" style="font-size: 0.74rem; color: var(--text-muted);">0 words</span>
+          </div>
+          <textarea id="diaryContentInput" class="diary-editor-textarea" placeholder="Write what happened, how it felt, or what you want your future self to remember..." oninput="updateDiaryWordCount()"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="save-day-btn" id="saveDiaryBtn" style="flex: 1; min-width: 180px;" onclick="saveDiaryEntry()">💾 Save Diary Entry</button>
+          <button type="button" class="backup-btn" id="newDiaryBtn" onclick="resetDiaryEditor()">📝 New Entry</button>
+        </div>
+      </section>
+
+      <section class="card card-full">
+        <div class="card-title">
+          <div class="card-title-left">🕰️ MY TIMELINE STORIES (<span id="diaryTotalBadge">0</span>)</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select id="diaryFilterSelect" class="mhh-select" onchange="renderDiaryEntries()" aria-label="Filter Entries">
+              <option value="all" selected>All Dates</option>
+              <option value="past">Past Memories</option>
+              <option value="future">Future Visions</option>
+            </select>
+            <input type="text" id="diarySearchInput" class="task-input" placeholder="Search stories..." style="padding: 6px 10px; font-size: 0.8rem; width: 170px;" oninput="renderDiaryEntries()" />
+          </div>
+        </div>
+
+        <div class="diary-entries-list" id="diaryEntriesList"></div>
+      </section>
+    </div>
 
   <div class="modal-overlay" id="dayModal">
     <div class="modal-box">
@@ -3323,6 +4033,7 @@ const QUOTES = [
       tasks: [],
       records: {},
       insights: [],
+      diary: [],
       bmi: null,
       profile: {
         name: "Nitin Tigga",
@@ -3339,41 +4050,42 @@ const QUOTES = [
     let activeModalDate = null;
     let hadCelebratedWinning = false;
     let audioCtx = null;
-
-  function switchTab(tabName) {
+function switchTab(tabName) {
       const dashView = document.getElementById("dashboardView");
       const profView = document.getElementById("profileView");
+      const diaryView = document.getElementById("diaryView");
       const dashBtn = document.getElementById("tabDashboardBtn");
       const profBtn = document.getElementById("tabProfileBtn");
+      const diaryBtn = document.getElementById("tabDiaryBtn");
 
-      if (tabName === "profile") {
-        if (dashView) dashView.style.setProperty("display", "none", "important");
-        if (profView) {
-          profView.style.setProperty("display", "grid", "important");
-          profView.classList.add("profile-cascade");
-        }
-        if (dashBtn) dashBtn.classList.remove("active");
-        if (profBtn) profBtn.classList.add("active");
+      if (dashView) dashView.style.setProperty("display", tabName === "dashboard" ? "grid" : "none", "important");
+      if (profView) {
+        profView.style.setProperty("display", tabName === "profile" ? "grid" : "none", "important");
+        profView.classList.toggle("profile-cascade", tabName === "profile");
+      }
+      if (diaryView) {
+        diaryView.style.setProperty("display", tabName === "diary" ? "grid" : "none", "important");
+        diaryView.classList.toggle("profile-cascade", tabName === "diary");
+      }
 
-        requestAnimationFrame(() => {
+      if (dashBtn) dashBtn.classList.toggle("active", tabName === "dashboard");
+      if (profBtn) profBtn.classList.toggle("active", tabName === "profile");
+      if (diaryBtn) diaryBtn.classList.toggle("active", tabName === "diary");
+
+      requestAnimationFrame(() => {
+        if (tabName === "profile") {
           renderProfile();
           if (typeof syncExtraLifetimeStats === "function") syncExtraLifetimeStats();
+          renderAnalyticsAndHeatmap();
           startProfileSlideshow();
-        });
-      } else {
-        if (dashView) dashView.style.setProperty("display", "grid", "important");
-        if (profView) {
-          profView.style.setProperty("display", "none", "important");
-          profView.classList.remove("profile-cascade");
-        }
-        if (dashBtn) dashBtn.classList.add("active");
-        if (profBtn) profBtn.classList.remove("active");
-
-        requestAnimationFrame(() => {
+        } else if (tabName === "diary") {
+          stopProfileSlideshow();
+          initDiaryView();
+        } else {
           stopProfileSlideshow();
           renderChartAnimated();
-        });
-      }
+        }
+      });
     }
 
     function renderProfile() {
@@ -3843,10 +4555,9 @@ const QUOTES = [
 
         const todayKey = getTodayKey();
         if (!state.records[todayKey]) state.records[todayKey] = {};
-        state.records[todayKey].completedTasks = state.tasks
-          .filter(x => x.completed)
-          .map(x => x.text);
-
+      state.records[todayKey].completedTasks = state.tasks
+  .filter(x => x.completed)
+  .map(x => ({ text: x.text, category: x.category || "Task", points: Number(x.points) || 1 }));
         await saveState();
         renderTasks();
         updateBattleScore();
@@ -4359,6 +5070,304 @@ function onMhhDropdownChange() {
       }
       updateProfileHighlights();
     }
+   function inferTaskCategoryAndPoints(taskItem) {
+      if (taskItem && typeof taskItem === "object") {
+        return {
+          category: taskItem.category || "Task",
+          points: Number(taskItem.points) || 1
+        };
+      }
+      const rawText = String(taskItem || "").trim();
+      const lower = rawText.toLowerCase();
+
+      const existing = Array.isArray(state.tasks)
+        ? state.tasks.find(t => t.text && t.text.trim().toLowerCase() === lower)
+        : null;
+      if (existing) {
+        return {
+          category: existing.category || "Task",
+          points: Number(existing.points) || 1
+        };
+      }
+
+      if (/\b(code|c\+\+|python|html|css|js|git|github|program|leetcode|dsa|dev)\b/i.test(lower)) {
+        return { category: "Code", points: 1 };
+      }
+      if (/\b(study|math|exam|read|book|lecture|notes|english|college|revision)\b/i.test(lower)) {
+        return { category: "Study", points: 1 };
+      }
+      if (/\b(gym|workout|run|pushup|exercise|walk|cardio|lift)\b/i.test(lower)) {
+        return { category: "Gym", points: 1 };
+      }
+      if (/\b(habit|water|sleep|meditat|journal|skincare|wake)\b/i.test(lower)) {
+        return { category: "Habit", points: 1 };
+      }
+      return { category: "Task", points: 1 };
+    }
+
+    function renderAnalyticsAndHeatmap() {
+      const yearSelect = document.getElementById("heatmapYearSelect");
+      const rangeSelect = document.getElementById("catAnalyticsRange");
+      const gridEl = document.getElementById("yearlyHeatmapGrid");
+      const monthsRow = document.getElementById("heatmapMonthsRow");
+      const barWrap = document.getElementById("categoryStackedBar");
+      const legendGrid = document.getElementById("categoryLegendGrid");
+      const readout = document.getElementById("heatmapHoverReadout");
+      if (!gridEl || !barWrap || !legendGrid) return;
+
+      const now = new Date();
+      const currYear = now.getFullYear();
+      const currMonthPrefix = `${currYear}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const todayKey = getTodayKey();
+      const records = state.records || {};
+
+      // Populate available years
+      const years = new Set([currYear]);
+      Object.keys(records).forEach(k => {
+        const y = Number(k.slice(0, 4));
+        if (!Number.isNaN(y) && y > 2000) years.add(y);
+      });
+      const sortedYears = Array.from(years).sort((a, b) => b - a);
+      if (yearSelect && yearSelect.options.length !== sortedYears.length) {
+        const prevVal = yearSelect.value;
+        yearSelect.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join("");
+        yearSelect.value = sortedYears.includes(Number(prevVal)) ? prevVal : String(currYear);
+      }
+
+      const selectedYear = yearSelect ? Number(yearSelect.value) : currYear;
+      const rangeMode = rangeSelect ? rangeSelect.value : "month";
+
+      // 1. CATEGORY ANALYTICS CALCULATION
+      const CAT_META = {
+        Code:  { color: "#38bdf8", icon: "💻" },
+        Study: { color: "#a855f7", icon: "📚" },
+        Gym:   { color: "#10b981", icon: "💪" },
+        Habit: { color: "#fbbf24", icon: "⚡" },
+        Task:  { color: "#f43f5e", icon: "✅" }
+      };
+      const catTotals = { Code: 0, Study: 0, Gym: 0, Habit: 0, Task: 0 };
+
+      const allKeys = new Set([...Object.keys(records), todayKey]);
+      allKeys.forEach(dateKey => {
+        if (rangeMode === "month" && !dateKey.startsWith(currMonthPrefix)) return;
+        if (rangeMode === "year" && !dateKey.startsWith(`${selectedYear}-`)) return;
+
+        if (dateKey === todayKey) {
+          const liveDone = (state.tasks || []).filter(t => t.completed);
+          if (liveDone.length > 0) {
+            liveDone.forEach(t => {
+              const cat = CAT_META[t.category] ? t.category : "Task";
+              catTotals[cat] += Number(t.points) || 1;
+            });
+            return;
+          }
+        }
+
+        const rec = records[dateKey];
+        if (!rec) return;
+
+        if (Array.isArray(rec.completedTasks) && rec.completedTasks.length > 0) {
+          rec.completedTasks.forEach(item => {
+            const { category, points } = inferTaskCategoryAndPoints(item);
+            const bucket = CAT_META[category] ? category : "Task";
+            catTotals[bucket] += points;
+          });
+        } else {
+          const pts = Number(rec.points ?? rec.score ?? 0);
+          if (pts > 0) catTotals.Task += pts;
+        }
+      });
+
+      const grandTotal = Object.values(catTotals).reduce((a, b) => a + b, 0);
+      barWrap.innerHTML = "";
+      legendGrid.innerHTML = "";
+
+      Object.keys(CAT_META).forEach(cat => {
+        const pts = catTotals[cat];
+        const pct = grandTotal > 0 ? Math.round((pts / grandTotal) * 100) : 0;
+
+        if (pts > 0) {
+          const seg = document.createElement("div");
+          seg.className = "tos-cat-segment";
+          seg.style.width = `${Math.max(4, pct)}%`;
+          seg.style.background = CAT_META[cat].color;
+          seg.title = `${cat}: ${pts} pts (${pct}%)`;
+          barWrap.appendChild(seg);
+        }
+
+        const chip = document.createElement("div");
+        chip.className = "tos-cat-chip";
+        chip.innerHTML = `
+          <div class="tos-cat-chip-left">
+            <span class="tos-cat-dot" style="background: ${CAT_META[cat].color};"></span>
+            <span>${CAT_META[cat].icon} ${cat}</span>
+          </div>
+          <span class="tos-cat-chip-val">${pts}p <span style="color: var(--text-muted); font-weight: 600;">(${pct}%)</span></span>
+        `;
+        legendGrid.appendChild(chip);
+      });
+
+      // 2. YEARLY CONSISTENCY HEATMAP & STREAKS
+      const getDayPoints = (key) => {
+        const rec = records[key];
+        const savedPts = rec ? Number(rec.points ?? rec.score ?? 0) : 0;
+        if (key === todayKey) {
+          return Math.max(savedPts, Number(state.todayScore) || 0);
+        }
+        return savedPts;
+      };
+
+      const sortedKeys = Object.keys(records).sort();
+      let bestStreak = 0;
+      let running = 0;
+      let prevDateMs = null;
+
+      sortedKeys.forEach(k => {
+        const rec = records[k];
+        const pts = getDayPoints(k);
+        const won = rec && (rec.status === "beat" || pts > 0);
+        const [y, m, d] = k.split("-").map(Number);
+        const ms = new Date(y, m - 1, d).getTime();
+
+        if (won) {
+          if (prevDateMs !== null && Math.round((ms - prevDateMs) / 86400000) === 1) {
+            running++;
+          } else {
+            running = 1;
+          }
+          if (running > bestStreak) bestStreak = running;
+          prevDateMs = ms;
+        } else {
+          running = 0;
+          prevDateMs = null;
+        }
+      });
+
+      let currentStreak = 0;
+      const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayPts = getDayPoints(todayKey);
+      if (!(records[todayKey]?.status === "beat" || todayPts > 0)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (true) {
+        const k = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+        const rec = records[k];
+        const pts = getDayPoints(k);
+        if (rec && (rec.status === "beat" || pts > 0)) {
+          currentStreak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      // Build 365/366-day grid for selectedYear
+      const jan1 = new Date(selectedYear, 0, 1);
+      const startPad = jan1.getDay();
+      const isLeap = (selectedYear % 4 === 0 && selectedYear % 100 !== 0) || (selectedYear % 400 === 0);
+      const daysInYear = isLeap ? 366 : 365;
+      const totalCells = Math.ceil((startPad + daysInYear) / 7) * 7;
+      const totalWeeks = totalCells / 7;
+
+      const yearScores = [];
+      let yearTotalPts = 0;
+      let activeDaysCount = 0;
+
+      for (let d = 1; d <= daysInYear; d++) {
+        const dt = new Date(selectedYear, 0, d);
+        const key = `${selectedYear}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        const pts = getDayPoints(key);
+        yearScores.push({ dt, key, pts });
+        if (pts > 0) {
+          yearTotalPts += pts;
+          activeDaysCount++;
+        }
+      }
+
+      const maxDayPts = Math.max(4, ...yearScores.map(x => x.pts));
+      gridEl.innerHTML = "";
+      if (monthsRow) {
+  monthsRow.innerHTML = "";
+  monthsRow.style.gridTemplateColumns = `repeat(${totalWeeks}, minmax(0, 1fr))`;
+}
+
+   const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const MONTH_COLORS = [
+        "#38bdf8", "#fb7185", "#34d399", "#a78bfa", "#fbbf24", "#fb923c",
+        "#2dd4bf", "#f472b6", "#a3e635", "#f87171", "#60a5fa", "#fde047"
+      ];
+      let lastLabeledMonth = -1;
+
+      for (let i = 0; i < totalCells; i++) {
+        const dayIdx = i - startPad;
+        const cell = document.createElement("div");
+
+        if (dayIdx < 0 || dayIdx >= daysInYear) {
+          cell.className = "tos-hm-cell is-empty";
+          gridEl.appendChild(cell);
+          continue;
+        }
+
+        const { dt, key, pts } = yearScores[dayIdx];
+        const weekCol = Math.floor(i / 7);
+        const monthIdx = dt.getMonth();
+
+        if (monthsRow && monthIdx !== lastLabeledMonth && dt.getDate() <= 7) {
+          const mLbl = document.createElement("span");
+          mLbl.textContent = shortMonths[monthIdx];
+          mLbl.style.gridColumn = String(weekCol + 1);
+          mLbl.style.color = MONTH_COLORS[monthIdx];
+          monthsRow.appendChild(mLbl);
+          lastLabeledMonth = monthIdx;
+        }
+
+        let lvlClass = "";
+        if (pts > 0) {
+          const ratio = pts / maxDayPts;
+          if (ratio >= 0.85) lvlClass = "lvl-4";
+          else if (ratio >= 0.55) lvlClass = "lvl-3";
+          else if (ratio >= 0.28) lvlClass = "lvl-2";
+          else lvlClass = "lvl-1";
+        }
+
+        cell.dataset.month = String(monthIdx);
+        cell.className = `tos-hm-cell ${lvlClass}`.trim();
+  
+        const prettyDate = dt.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" });
+        cell.title = `${prettyDate}: ${pts} pt${pts === 1 ? "" : "s"}`;
+
+        cell.onmouseenter = () => {
+          if (readout) readout.textContent = `${prettyDate} • ${pts} pt${pts === 1 ? "" : "s"}`;
+        };
+        cell.onclick = () => openDayModal(key);
+
+        gridEl.appendChild(cell);
+      }
+
+      const activeEl = document.getElementById("hmActiveDaysBadge");
+      const streakEl = document.getElementById("hmCurrentStreakBadge");
+      const bestEl = document.getElementById("hmBestStreakBadge");
+      const totalYearEl = document.getElementById("heatmapTotalYearPts");
+
+      if (activeEl) activeEl.textContent = `Active: ${activeDaysCount} days`;
+      if (streakEl) streakEl.textContent = `Streak: ${currentStreak}d`;
+      if (bestEl) bestEl.textContent = `Best Streak: ${bestStreak}d`;
+      if (totalYearEl) totalYearEl.textContent = `${yearTotalPts} total points in ${selectedYear}`;
+      if (totalYearEl) totalYearEl.textContent = `${yearTotalPts} total points in ${selectedYear}`;
+
+  requestAnimationFrame(() => {
+    let scroller = gridEl.parentElement;
+    while (scroller && scroller !== document.body) {
+      if (scroller.scrollWidth > scroller.clientWidth + 10) {
+        scroller.scrollLeft = scroller.scrollWidth;
+        break;
+      }
+      scroller = scroller.parentElement;
+    }
+  });
+}
+function updateProfileHighlights() {
+    }
     function updateProfileHighlights() {
       const now = new Date();
       const currYear = now.getFullYear();
@@ -4468,6 +5477,9 @@ function onMhhDropdownChange() {
       const w = canvas.parentElement.clientWidth;
       const h = canvas.parentElement.clientHeight;
       if (w === 0 || h === 0) return;
+      const rootStyles = getComputedStyle(document.documentElement);
+const accentHex = rootStyles.getPropertyValue("--accent").trim() || "#38bdf8";
+const accentRgb = rootStyles.getPropertyValue("--accent-rgb").trim() || "56, 189, 248";
 
       canvas.width = w * dpr;
       canvas.height = h * dpr;
@@ -4511,72 +5523,132 @@ function onMhhDropdownChange() {
 
       ctx.clearRect(0, 0, w, h);
 
+
       const isMobile = w < 500;
-      const padX = isMobile ? 22 : 32;
-      const padY = 24;
-      const stepX = (w - padX * 2) / 6;
+  const padL = isMobile ? 22 : 34;
+  const padR = isMobile ? 22 : 34;
+  const padT = 30;
+  const padB = 28;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const baseY = padT + plotH;
 
-      const animatedPoints = scores.map((sc, i) => {
-        const x = padX + i * stepX;
-        const targetY = h - padY - (sc / maxScore) * (h - padY * 2);
-        const baseY = h - padY;
-        const y = baseY - (baseY - targetY) * progress;
-        return { x, y, sc };
-      });
+  const chartMax = Math.max(7, ...scores);
+  const avgScore = Number(avg) || 0;
 
-      ctx.beginPath();
-      animatedPoints.forEach((pt, i) => {
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      });
-      ctx.lineTo(padX + 6 * stepX, h - padY);
-      ctx.lineTo(padX, h - padY);
-      ctx.closePath();
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "rgba(255, 215, 0, 0.35)");
-      grad.addColorStop(1, "rgba(255, 215, 0, 0.0)");
-      ctx.fillStyle = grad;
-      ctx.fill();
+  // 1. Subtle horizontal guide lines
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const gy = padT + (plotH / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(padL, gy);
+    ctx.lineTo(w - padR, gy);
+    ctx.stroke();
+  }
 
-      ctx.beginPath();
-      animatedPoints.forEach((pt, i) => {
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      });
-      ctx.strokeStyle = "#ffd700";
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = "round";
-      ctx.shadowColor = "rgba(255, 215, 0, 0.5)";
-      ctx.shadowBlur = 8;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+  // 2. Dashed average reference line
+  if (avgScore > 0) {
+    const avgY = baseY - (avgScore / chartMax) * plotH;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = `rgba(${accentRgb}, 0.45)`;
+    ctx.beginPath();
+    ctx.moveTo(padL, avgY);
+    ctx.lineTo(w - padR, avgY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
 
-      animatedPoints.forEach((pt, i) => {
-        if (pt.sc > 0) {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 215, 0, 0.25)";
-          ctx.fill();
-        }
+  // Compute point coordinates
+  const stepX = plotW / Math.max(1, scores.length - 1);
+  const pts = scores.map((val, i) => ({
+    x: padL + i * stepX,
+    y: baseY - ((val * progress) / chartMax) * plotH,
+    val
+  }));
 
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.sc > 0 ? 4 : 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = pt.sc > 0 ? "#fef08a" : "#475569";
-        ctx.fill();
+  // 3. Monotone cubic tangents (smooth curve with zero overshoot below 0)
+  const tangents = pts.map((_, i) => {
+    if (i === 0) return (pts[1].y - pts[0].y) / stepX;
+    if (i === pts.length - 1) return (pts[i].y - pts[i - 1].y) / stepX;
+    const d0 = (pts[i].y - pts[i - 1].y) / stepX;
+    const d1 = (pts[i + 1].y - pts[i].y) / stepX;
+    return d0 * d1 <= 0 ? 0 : (d0 + d1) / 2;
+  });
 
-        if (pt.sc > 0 && progress > 0.6) {
-          ctx.fillStyle = "#ffd700";
-          ctx.font = "bold 9px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(`${pt.sc}p`, pt.x, pt.y - 8);
-        }
-
-        ctx.fillStyle = i === 6 ? "#ffd700" : "#64748b";
-        ctx.font = i === 6 ? "bold 10px sans-serif" : "10px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(labels[i], pt.x, h - 5);
-      });
+  const traceSmoothPath = () => {
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const cp1x = p0.x + stepX / 3;
+      const cp1y = Math.min(baseY, p0.y + (tangents[i] * stepX) / 3);
+      const cp2x = p1.x - stepX / 3;
+      const cp2y = Math.min(baseY, p1.y - (tangents[i + 1] * stepX) / 3);
+      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p1.x, p1.y);
     }
+  };
+
+  // 4. Vertical neon area gradient under the curve
+  const areaGrad = ctx.createLinearGradient(0, padT, 0, baseY);
+  areaGrad.addColorStop(0, `rgba(${accentRgb}, 0.36)`);
+  areaGrad.addColorStop(1, `rgba(${accentRgb}, 0.02)`);
+
+  ctx.save();
+  ctx.beginPath();
+  traceSmoothPath();
+  ctx.lineTo(pts[pts.length - 1].x, baseY);
+  ctx.lineTo(pts[0].x, baseY);
+  ctx.closePath();
+  ctx.fillStyle = areaGrad;
+  ctx.fill();
+
+  // 5. Glowing accent curve stroke
+  ctx.beginPath();
+  traceSmoothPath();
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 2.75;
+  ctx.shadowColor = accentHex;
+  ctx.shadowBlur = 12;
+  ctx.stroke();
+  ctx.restore();
+
+  // 6. Crisp data nodes, score badges & high-contrast day labels
+  ctx.textAlign = "center";
+  pts.forEach((pt, i) => {
+    const isToday = i === pts.length - 1;
+    const hasPts = pt.val > 0;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, hasPts || isToday ? 4.2 : 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = hasPts ? "#ffffff" : `rgba(${accentRgb}, 0.65)`;
+    ctx.shadowColor = accentHex;
+    ctx.shadowBlur = hasPts ? 10 : 4;
+    ctx.fill();
+    if (hasPts) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = accentHex;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (hasPts) {
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`${pt.val}p`, pt.x, pt.y - 11);
+    }
+
+    ctx.font = isToday ? "700 11px system-ui, sans-serif" : "600 11px system-ui, sans-serif";
+    ctx.fillStyle = isToday ? accentHex : "rgba(226, 232, 240, 0.82)";
+    ctx.fillText(labels[i], pt.x, baseY + 18);
+  });
+}
+
+
+
 
     function setupEventListeners() {
       const music = document.getElementById("bgMusic");
@@ -4753,10 +5825,11 @@ function onMhhDropdownChange() {
           const reflection = prompt("Optional: Record a 1-line victory or reflection for today:", "");
           const todayKey = getTodayKey();
           const pointsScored = state.todayScore;
+const finishedTasks = state.tasks
+  .filter(t => t.completed)
+  .map(t => ({ text: t.text, category: t.category || "Task", points: Number(t.points) || 1 }));
+          
 
-          const finishedTasks = state.tasks
-            .filter(t => t.completed)
-            .map(t => t.text);
 
           state.records[todayKey] = {
             points: pointsScored,
@@ -4833,10 +5906,19 @@ function onMhhDropdownChange() {
                 ...incomingDay,
                 photo: incomingDay.photo || currentDay.photo || null,
                 note: incomingDay.note || currentDay.note || null,
-                completedTasks: Array.from(new Set([
-                  ...(Array.isArray(currentDay.completedTasks) ? currentDay.completedTasks : []),
-                  ...(Array.isArray(incomingDay.completedTasks) ? incomingDay.completedTasks : [])
-                ]))
+               completedTasks: (() => {
+                  const seen = new Set();
+                  const combined = [
+                    ...(Array.isArray(currentDay.completedTasks) ? currentDay.completedTasks : []),
+                    ...(Array.isArray(incomingDay.completedTasks) ? incomingDay.completedTasks : [])
+                  ];
+                  return combined.filter(item => {
+                    const label = (typeof item === "string" ? item : (item.text || "")).trim().toLowerCase();
+                    if (!label || seen.has(label)) return false;
+                    seen.add(label);
+                    return true;
+                  });
+                })()
               };
             });
 
@@ -4876,7 +5958,13 @@ function onMhhDropdownChange() {
               soundEnabled: imported.soundEnabled !== undefined ? imported.soundEnabled : state.soundEnabled,
               todayScore: Math.max(state.todayScore || 0, imported.todayScore || 0),
               yesterdayScore: Math.max(state.yesterdayScore || 0, imported.yesterdayScore || 0),
-              insights: mergedInsights
+              insights: mergedInsights,
+              diary: (() => {
+                const existing = Array.isArray(state.diary) ? state.diary : [];
+                const incoming = Array.isArray(imported.diary) ? imported.diary : [];
+                const seen = new Set(existing.map((e) => e.id));
+                return [...existing, ...incoming.filter((e) => e && !seen.has(e.id))];
+              })()
             };
 
             await saveState();
@@ -4969,6 +6057,242 @@ function onMhhDropdownChange() {
             lightbox.classList.add("active");
           }
         }
+      });
+    }
+    // SPECIAL DATE DIARY WITH CUSTOM FONTS
+    const DIARY_FONTS = {
+      "Inter": { css: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif", size: "1.02rem" },
+      "Lora": { css: "'Lora', Georgia, serif", size: "1.08rem" },
+      "Playfair Display": { css: "'Playfair Display', Georgia, serif", size: "1.08rem" },
+      "Caveat": { css: "'Caveat', cursive", size: "1.38rem" },
+      "Dancing Script": { css: "'Dancing Script', cursive", size: "1.32rem" },
+      "JetBrains Mono": { css: "'JetBrains Mono', monospace", size: "0.96rem" }
+    };
+
+    let editingDiaryId = null;
+
+    function initDiaryView() {
+      const dateIn = document.getElementById("diaryDateInput");
+      if (dateIn && !dateIn.value) {
+        dateIn.value = getTodayKey();
+      }
+      const fontSel = document.getElementById("diaryFontSelect");
+      applyDiaryEditorFont(fontSel ? fontSel.value : "Inter");
+      updateDiaryDateBadge();
+      updateDiaryWordCount();
+      renderDiaryEntries();
+    }
+
+    function applyDiaryEditorFont(fontKey) {
+      const spec = DIARY_FONTS[fontKey] || DIARY_FONTS["Inter"];
+      const fontSel = document.getElementById("diaryFontSelect");
+      const titleIn = document.getElementById("diaryTitleInput");
+      const contentIn = document.getElementById("diaryContentInput");
+
+      if (fontSel && fontSel.value !== fontKey) fontSel.value = fontKey;
+      if (titleIn) titleIn.style.fontFamily = spec.css;
+      if (contentIn) {
+        contentIn.style.fontFamily = spec.css;
+        contentIn.style.fontSize = spec.size;
+      }
+
+      document.querySelectorAll("#diaryFontPills .diary-font-pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.font === fontKey);
+      });
+    }
+
+    function getDiaryDateInfo(dateStr) {
+      if (!dateStr) return { label: "Select Date", cls: "is-today", rel: 0 };
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((target - today) / 86400000);
+
+      if (diffDays === 0) return { label: "Today", cls: "is-today", rel: 0 };
+      if (diffDays < 0) {
+        const ago = Math.abs(diffDays);
+        return { label: ago === 1 ? "Past • Yesterday" : `Past • ${ago} days ago`, cls: "is-past", rel: diffDays };
+      }
+      return { label: diffDays === 1 ? "Future • Tomorrow" : `Future • In ${diffDays} days`, cls: "is-future", rel: diffDays };
+    }
+
+    function updateDiaryDateBadge() {
+      const dateIn = document.getElementById("diaryDateInput");
+      const badge = document.getElementById("diaryTimelineBadge");
+      if (!dateIn || !badge) return;
+      const info = getDiaryDateInfo(dateIn.value);
+      badge.textContent = info.label;
+      badge.className = `diary-date-pill ${info.cls}`;
+    }
+
+    function updateDiaryWordCount() {
+      const contentIn = document.getElementById("diaryContentInput");
+      const countEl = document.getElementById("diaryWordCount");
+      if (!contentIn || !countEl) return;
+      const words = contentIn.value.trim() ? contentIn.value.trim().split(/\s+/).length : 0;
+      countEl.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+    }
+
+    function resetDiaryEditor() {
+      editingDiaryId = null;
+      const dateIn = document.getElementById("diaryDateInput");
+      const titleIn = document.getElementById("diaryTitleInput");
+      const contentIn = document.getElementById("diaryContentInput");
+      const saveBtn = document.getElementById("saveDiaryBtn");
+
+      if (dateIn) dateIn.value = getTodayKey();
+      if (titleIn) titleIn.value = "";
+      if (contentIn) contentIn.value = "";
+      if (saveBtn) saveBtn.textContent = "💾 Save Diary Entry";
+      updateDiaryDateBadge();
+      updateDiaryWordCount();
+    }
+
+    async function saveDiaryEntry() {
+      const dateVal = document.getElementById("diaryDateInput")?.value || getTodayKey();
+      const tagVal = document.getElementById("diaryTagSelect")?.value || "✨ Core Memory";
+      const fontVal = document.getElementById("diaryFontSelect")?.value || "Inter";
+      const titleVal = document.getElementById("diaryTitleInput")?.value.trim() || "";
+      const contentVal = document.getElementById("diaryContentInput")?.value.trim() || "";
+
+      if (!contentVal && !titleVal) {
+        alert("Write a title or story before saving.");
+        return;
+      }
+
+      state.diary = Array.isArray(state.diary) ? state.diary : [];
+
+      if (editingDiaryId) {
+        const idx = state.diary.findIndex((e) => e.id === editingDiaryId);
+        if (idx !== -1) {
+          state.diary[idx] = {
+            ...state.diary[idx],
+            date: dateVal,
+            tag: tagVal,
+            font: fontVal,
+            title: titleVal || "Untitled Memory",
+            content: contentVal,
+            updatedAt: new Date().toISOString()
+          };
+        }
+      } else {
+        state.diary.push({
+          id: Date.now().toString(),
+          date: dateVal,
+          tag: tagVal,
+          font: fontVal,
+          title: titleVal || "Untitled Memory",
+          content: contentVal,
+          updatedAt: new Date().toISOString()
+        });
+      }
+
+      await saveState();
+      playTone(659.25, "sine", 0.12);
+      resetDiaryEditor();
+      renderDiaryEntries();
+
+      const status = document.getElementById("diarySaveStatus");
+      if (status) {
+        status.style.opacity = "1";
+        setTimeout(() => { status.style.opacity = "0"; }, 2000);
+      }
+    }
+
+    function editDiaryEntry(id) {
+      const entry = (state.diary || []).find((e) => e.id === id);
+      if (!entry) return;
+
+      editingDiaryId = entry.id;
+      const dateIn = document.getElementById("diaryDateInput");
+      const tagSel = document.getElementById("diaryTagSelect");
+      const titleIn = document.getElementById("diaryTitleInput");
+      const contentIn = document.getElementById("diaryContentInput");
+      const saveBtn = document.getElementById("saveDiaryBtn");
+
+      if (dateIn) dateIn.value = entry.date || getTodayKey();
+      if (tagSel && entry.tag) tagSel.value = entry.tag;
+      if (titleIn) titleIn.value = entry.title || "";
+      if (contentIn) contentIn.value = entry.content || "";
+      if (saveBtn) saveBtn.textContent = "💾 Update Diary Entry";
+
+      applyDiaryEditorFont(entry.font || "Inter");
+      updateDiaryDateBadge();
+      updateDiaryWordCount();
+
+      document.getElementById("diaryEditorCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function deleteDiaryEntry(id) {
+      if (!confirm("Delete this diary entry?")) return;
+      state.diary = (state.diary || []).filter((e) => e.id !== id);
+      if (editingDiaryId === id) resetDiaryEditor();
+      await saveState();
+      renderDiaryEntries();
+    }
+
+    function renderDiaryEntries() {
+      const listEl = document.getElementById("diaryEntriesList");
+      const totalBadge = document.getElementById("diaryTotalBadge");
+      if (!listEl) return;
+
+      const allEntries = Array.isArray(state.diary) ? [...state.diary] : [];
+      if (totalBadge) totalBadge.textContent = String(allEntries.length);
+
+      const filterMode = document.getElementById("diaryFilterSelect")?.value || "all";
+      const query = (document.getElementById("diarySearchInput")?.value || "").trim().toLowerCase();
+
+      const filtered = allEntries
+        .filter((entry) => {
+          const info = getDiaryDateInfo(entry.date);
+          if (filterMode === "past" && info.rel >= 0) return false;
+          if (filterMode === "future" && info.rel <= 0) return false;
+          if (query) {
+            const hay = `${entry.title} ${entry.content} ${entry.tag} ${entry.date}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || Number(b.id) - Number(a.id));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 0.86rem; padding: 20px;">No diary entries match this filter yet. Pick any past or future date above and write your first story!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      filtered.forEach((entry) => {
+        const info = getDiaryDateInfo(entry.date);
+        const fontSpec = DIARY_FONTS[entry.font] || DIARY_FONTS["Inter"];
+        const [y, m, d] = (entry.date || getTodayKey()).split("-").map(Number);
+        const prettyDate = new Date(y, m - 1, d).toLocaleDateString("default", {
+          weekday: "short", month: "short", day: "numeric", year: "numeric"
+        });
+        const dayRec = state.records?.[entry.date];
+        const dayPts = dayRec ? Number(dayRec.points ?? dayRec.score ?? 0) : 0;
+
+        const card = document.createElement("div");
+        card.className = "diary-entry-card";
+        card.innerHTML = `
+          <div class="diary-entry-header">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--accent);">📅 ${escapeHtml(prettyDate)}</span>
+                <span class="diary-date-pill ${info.cls}">${escapeHtml(info.label)}</span>
+                <span class="task-badge">${escapeHtml(entry.tag || "✨ Core Memory")}</span>
+                ${dayPts > 0 ? `<span class="win-rate-badge">⚡ ${dayPts} pts</span>` : ""}
+              </div>
+              <div class="diary-entry-title" style="font-family: ${fontSpec.css};">${escapeHtml(entry.title || "Untitled Memory")}</div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="cal-btn" style="font-size: 0.76rem; padding: 4px 10px;" onclick="editDiaryEntry('${escapeHtml(entry.id)}')">✏️ Edit</button>
+              <button type="button" class="cal-btn" style="font-size: 0.76rem; padding: 4px 10px; color: #f87171;" onclick="deleteDiaryEntry('${escapeHtml(entry.id)}')">✕</button>
+            </div>
+          </div>
+          <div class="diary-entry-body" style="font-family: ${fontSpec.css}; font-size: ${fontSpec.size};">${escapeHtml(entry.content || "")}</div>
+        `;
+        listEl.appendChild(card);
       });
     }
 
@@ -5101,6 +6425,7 @@ const root = document.documentElement;
      root.style.setProperty("--accent", `rgb(${outR}, ${outG}, ${outB})`);
      root.style.setProperty("--accent-rgb", `${outR}, ${outG}, ${outB}`);
      root.style.setProperty("--card-glow-color", `${outR}, ${outG}, ${outB}`);
+     if (typeof renderChart === "function") renderChart(1);
 
         // <-- PASTE THE BRIGHTNESS CHECK CODE HERE
 

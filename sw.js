@@ -1,62 +1,55 @@
-// --- UPDATE THIS VERSION NUMBER WHENEVER YOU CHANGE YOUR CODE ---
-const CACHE_NAME = "self-vs-self-v5.55";
-
+const CACHE_NAME = "tos-self-up-v30";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "https://cdn.jsdelivr.net/npm/chart.js"
+  "./logo.png",
+  "./icon-512.png",
+  "./music.mp3",
+  "./wallpaper.jpg",
+  "./wallpaper2.jpg",
+  "./wallpaper3.jpg",
+  "./wallpaper4.jpg",
+  "./wallpaper5.jpg",
+  "./wallpaper6.jpg",
+  "./wallpaper7.jpg",
+  "./wallpaper8.jpg"
 ];
 
-// 1. Install & Cache new assets
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  // Don't wait, take over immediately when requested
+self.addEventListener("install", (event) => {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
 });
 
-// 2. Activate: Wipe out old versions completely
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log("Removing old cache:", key);
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
-// 3. Network-First Strategy: Try to get fresh code first, fall back to offline cache
-self.addEventListener("fetch", (e) => {
-  e.respondWith(
-    fetch(e.request)
-      .then((response) => {
-        // Only cache full 200 OK responses, ignore 206 partial streams & .mp3
-        if (response.status === 200 && !e.request.url.endsWith(".mp3")) {
-          const resClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(e.request, resClone);
-          });
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(req)
+      .then((networkRes) => {
+        if (networkRes && networkRes.ok) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
-        return response;
+        return networkRes;
       })
-      .catch(() => caches.match(e.request))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        return cached || new Response("Offline", { status: 503, statusText: "Offline" });
+      })
   );
-});
-
-// 4. Listen for user prompt to update immediately
-self.addEventListener('message', (event) => {
-  if (
-    (event.data && event.data.action === 'skipWaiting') ||
-    (event.data && event.data.type === 'SKIP_WAITING')
-  ) {
-    self.skipWaiting();
-  }
 });
