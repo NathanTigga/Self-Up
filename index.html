@@ -3396,6 +3396,94 @@ header.dashboard-header {
     column-gap: 12px !important;
   }
 }
+/* =========================================================
+   MOBILE GPU-LITE MODE (60 FPS Smooth Scroll on Phones)
+   Desktop (> 768px) keeps full multi-layer blur & glow.
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Disable expensive multi-pass backdrop-filter blur on mobile GPUs */
+  .dashboard-header,
+  .card,
+  .quote-card,
+  .scripture-card,
+  .mhh-box,
+  .stat-box,
+  .cal-day,
+  .diary-entry-card,
+  .nav-tabs,
+  .sound-btn,
+  .datetime-badge,
+  #dashboardView,
+  #profileView,
+  #diaryView {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* 2. Tinted dark glass surface (fast GPU composite + readable over bright wallpapers) */
+  .dashboard-header,
+  .card,
+  #dashboardView .card,
+  #profileView .card,
+  #diaryView .card {
+    background: rgba(10, 15, 28, 0.82) !important;
+    contain: layout style paint;
+  }
+
+  .quote-card,
+  .scripture-card,
+  .mhh-box,
+  .stat-box,
+  .diary-entry-card {
+    background: rgba(15, 22, 40, 0.80) !important;
+  }
+
+  .cal-day {
+    background: rgba(14, 20, 36, 0.84) !important;
+    box-shadow: none !important;
+    contain: layout style paint;
+  }
+
+  /* 3. Single crisp neon border instead of 4 stacked blurred box-shadows */
+  .dashboard-header,
+  .card,
+  html body #dashboardView > .card:not(:hover),
+  html body #profileView > .card:not(:hover),
+  html body #diaryView > .card:not(:hover) {
+    border: 1.5px solid rgba(var(--card-glow-color), 0.82) !important;
+    box-shadow: 0 0 10px rgba(var(--card-glow-color), 0.25) !important;
+    transition: border-color 0.4s ease !important;
+  }
+
+  /* 4. Stop continuous glow animations & text shadows on mobile */
+  .dashboard-grid::after,
+  .card::before,
+  .card::after {
+    animation: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  * {
+    text-shadow: none !important;
+  }
+
+  /* 5. Prevent Diary tab horizontal overflow on mobile */
+  #diaryView,
+  #diaryView .card,
+  .diary-toolbar {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .diary-toolbar {
+    grid-template-columns: 1fr !important;
+  }
+
+  .diary-editor-textarea {
+    min-height: 170px !important;
+  }
+}
   </style>
 </head>
 <body>
