@@ -3484,6 +3484,70 @@ header.dashboard-header {
     min-height: 170px !important;
   }
 }
+/* =========================================================
+   DESKTOP 60 FPS GPU OPTIMIZATION (Single-Pass Glass + Crisp Neon)
+   ========================================================= */
+@media (min-width: 769px) {
+  /* 1. Eliminate nested backdrop-filter passes (keep blur ONLY on header & main cards) */
+  #dashboardView,
+  #profileView,
+  #diaryView,
+  .quote-card,
+  .scripture-card,
+  .mhh-box,
+  .stat-box,
+  .cal-day,
+  .diary-entry-card,
+  .nav-tabs,
+  .sound-btn,
+  .datetime-badge {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* 2. Single lightweight 10px glass blur + readable dark tint over bright wallpapers */
+  .dashboard-header,
+  .card,
+  #dashboardView .card,
+  #profileView .card,
+  #diaryView .card {
+    background: rgba(10, 15, 28, 0.68) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    contain: layout style paint;
+    transform: translateZ(0);
+  }
+
+  .quote-card,
+  .scripture-card,
+  .mhh-box,
+  .stat-box,
+  .cal-day,
+  .diary-entry-card {
+    background: rgba(14, 20, 36, 0.72) !important;
+    box-shadow: none !important;
+    contain: layout style paint;
+  }
+
+  /* 3. Replace heavy stacked box-shadows & animated halos with a single GPU-cheap glow */
+  .dashboard-grid::after,
+  .card::before,
+  .card::after {
+    animation: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  .dashboard-header,
+  .card,
+  html body #dashboardView > .card:not(:hover),
+  html body #profileView > .card:not(:hover),
+  html body #diaryView > .card:not(:hover) {
+    border: 1.5px solid rgba(var(--card-glow-color), 0.85) !important;
+    box-shadow: 0 0 12px rgba(var(--card-glow-color), 0.28) !important;
+    transition: border-color 0.35s ease !important;
+  }
+}
   </style>
 </head>
 <body>
