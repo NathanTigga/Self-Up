@@ -2762,26 +2762,36 @@ html body > div > header {
   background: rgba(9, 13, 24, 0.15) !important;
   background-image: none !important;
 }
-/* Lightweight flowing RGB gradient for Motto text (no laggy drop-shadow animation) */
+/* Wallpaper-synced flowing gradient for Motto text (lightweight, no laggy drop-shadow) */
 @keyframes tosRgbMottoFlow {
   0%   { background-position: 0% 50%; }
-  100% { background-position: 300% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .tos-rgb-motto,
+html body #headerSubtitle,
+html body #profileDisplayMotto,
+html body .brand-subtitle,
 html body [id*="motto" i]:not(input):not(textarea):not(label):not(:has(input, textarea)),
 html body [class*="motto" i]:not(input):not(textarea):not(label):not(:has(input, textarea)) {
   display: inline-block !important;
   width: fit-content !important;
+  max-width: 100% !important;
   font-weight: 700 !important;
   letter-spacing: 0.3px !important;
-  background: linear-gradient(90deg, #ff2a85, #ff7b00, #ffd500, #00f59b, #00b8ff, #b84dff, #ff2a85) !important;
-  background-size: 300% 100% !important;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--motto-c1, var(--card-glow-color))) 0%,
+    rgb(var(--motto-c2, 255, 255, 255)) 50%,
+    rgb(var(--motto-c3, var(--card-glow-color))) 100%
+  ) !important;
+  background-size: 220% 100% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   color: transparent !important;
-  animation: tosRgbMottoFlow 4s linear infinite !important;
+  animation: tosRgbMottoFlow 4.5s ease-in-out infinite !important;
 }
 
 /* GPU-composited RGB cycle for today's cell (zero main-thread repaint) */
@@ -3548,6 +3558,1202 @@ header.dashboard-header {
     transition: border-color 0.35s ease !important;
   }
 }
+/* Sync outer container border with active wallpaper color (no display override) */
+html body .dashboard-grid,
+html body #dashboardView,
+html body #profileView,
+html body #diaryView {
+  border: 1.5px solid rgba(var(--card-glow-color), 0.85) !important;
+  box-shadow: 0 0 14px rgba(var(--card-glow-color), 0.25) !important;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+/* Remove hardcoded blue outline/pseudo-border and keep only the wallpaper-synced border */
+html body .dashboard-grid::before,
+html body .dashboard-grid::after,
+html body #dashboardView::before,
+html body #dashboardView::after,
+html body #profileView::before,
+html body #profileView::after,
+html body #diaryView::before,
+html body #diaryView::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html body .dashboard-grid,
+html body #dashboardView,
+html body #profileView,
+html body #diaryView {
+  outline: none !important;
+  border: 3px solid rgba(var(--card-glow-color), 0.85) !important;
+  box-shadow: 0 0 14px rgba(var(--card-glow-color), 0.25) !important;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+/* =========================================================
+   SMOOTH GPU WALLPAPER CROSSFADE & THEME TRANSITION
+   ========================================================= */
+body {
+  background-color: #050811 !important;
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+}
+
+.wp-crossfade-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  transform: translateZ(0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth dark <-> light glass & border transitions when switching bright wallpapers */
+.dashboard-header,
+.card,
+.quote-card,
+.scripture-card,
+.mhh-box,
+.stat-box,
+.cal-day,
+.diary-entry-card,
+.nav-tabs,
+.sound-btn,
+.datetime-badge {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease !important;
+}
+/* =========================================================
+   HOLY BIBLE TAB (Glowing Transparent Glass & Radiant Text)
+   ========================================================= */
+html body #bibleView {
+  outline: none !important;
+  background: transparent !important;
+  border: 3px solid rgba(var(--card-glow-color), 1) !important;
+  box-shadow:
+    0 0 22px rgba(var(--card-glow-color), 0.7),
+    0 0 50px rgba(var(--card-glow-color), 0.35),
+    inset 0 0 24px rgba(var(--card-glow-color), 0.24) !important;
+  border-radius: 22px;
+  padding: 16px;
+  margin-top: 0 !important;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+#bibleView .bible-card {
+  background: rgba(8, 12, 22, 0.16) !important;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border: 2px solid rgba(var(--card-glow-color), 0.95);
+  box-shadow:
+    0 0 18px rgba(var(--card-glow-color), 0.5),
+    inset 0 0 18px rgba(var(--card-glow-color), 0.16);
+  border-radius: 18px;
+  padding: 20px;
+  contain: layout style paint;
+}
+
+.bible-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.bible-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff;
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.92),
+    0 0 14px rgba(var(--card-glow-color), 0.75);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#bibleBookmarkBadge {
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(251, 191, 36, 0.65);
+}
+
+.bible-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.2fr auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bible-select,
+.bible-btn {
+  background: rgba(8, 12, 22, 0.34) !important;
+  color: #f8fafc;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  border: 1.5px solid rgba(var(--card-glow-color), 0.8);
+  box-shadow: 0 0 10px rgba(var(--card-glow-color), 0.22);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bible-select option,
+.bible-select optgroup {
+  background: #0c1220;
+  color: #f8fafc;
+}
+
+.bible-select:focus,
+.bible-btn:hover {
+  border-color: rgba(var(--card-glow-color), 1);
+  background: rgba(16, 24, 42, 0.54) !important;
+  box-shadow: 0 0 16px rgba(var(--card-glow-color), 0.5);
+}
+
+.bible-font-group {
+  display: flex;
+  gap: 6px;
+}
+
+.bible-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.bible-pill {
+  background: rgba(8, 12, 22, 0.3) !important;
+  color: #f8fafc;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(var(--card-glow-color), 0.72);
+  box-shadow: 0 0 8px rgba(var(--card-glow-color), 0.2);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bible-pill:hover {
+  background: rgba(var(--card-glow-color), 0.28) !important;
+  border-color: rgba(var(--card-glow-color), 1);
+  box-shadow: 0 0 14px rgba(var(--card-glow-color), 0.55);
+  color: #fff;
+}
+
+.bible-passage-box {
+  background: rgba(8, 12, 22, 0.26) !important;
+  border: 1.5px solid rgba(var(--card-glow-color), 0.82);
+  box-shadow:
+    0 0 18px rgba(var(--card-glow-color), 0.38),
+    inset 0 0 22px rgba(var(--card-glow-color), 0.16);
+  border-radius: 16px;
+  padding: 20px 22px;
+  min-height: 320px;
+  max-height: 62vh;
+  overflow-y: auto;
+  line-height: 1.88;
+  color: #ffffff;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 10px rgba(255, 255, 255, 0.52),
+    0 0 22px rgba(var(--card-glow-color), 0.65);
+  font-size: var(--bible-font-size, 1.05rem);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--card-glow-color), 0.75) transparent;
+}
+
+.bible-passage-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bible-passage-box::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bible-passage-box::-webkit-scrollbar-thumb {
+  background: rgba(var(--card-glow-color), 0.75);
+  border-radius: 999px;
+}
+
+.bible-chapter-heading {
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #fde047;
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.96),
+    0 0 14px rgba(251, 191, 36, 0.85),
+    0 0 28px rgba(var(--card-glow-color), 0.7);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--card-glow-color), 0.55);
+}
+
+.bible-verse {
+  display: inline;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.bible-verse:hover {
+  background: rgba(var(--card-glow-color), 0.22);
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 12px rgba(255, 255, 255, 0.85),
+    0 0 26px rgba(var(--card-glow-color), 0.95);
+}
+
+.bible-verse.bookmarked {
+  background: rgba(251, 191, 36, 0.26);
+  border-bottom: 1.5px solid #fde047;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 14px rgba(253, 224, 71, 0.85);
+}
+
+.bible-verse-num {
+  font-size: 0.75em;
+  font-weight: 700;
+  color: #fde047;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 10px rgba(251, 191, 36, 0.95);
+  margin-right: 4px;
+  vertical-align: super;
+}
+
+.bible-footer-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+#bibleStatusText {
+  color: #f8fafc !important;
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(var(--card-glow-color), 0.55);
+}
+
+@media (max-width: 768px) {
+  html body #bibleView,
+  #bibleView .bible-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  html body #bibleView {
+    padding: 8px !important;
+    border-radius: 18px;
+  }
+
+  #bibleView .bible-card {
+    background: rgba(8, 12, 22, 0.22) !important;
+    padding: 12px !important;
+    border-radius: 14px;
+  }
+
+  .bible-header-row {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .bible-title {
+    font-size: 0.98rem;
+  }
+
+  #bibleBookmarkBadge {
+    font-size: 0.78rem !important;
+  }
+
+  .bible-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .bible-controls .bible-select,
+  .bible-controls .bible-btn {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    font-size: 0.86rem;
+  }
+
+  #bibleBookSelect,
+  #bibleTranslationSelect {
+    grid-column: 1 / -1;
+  }
+
+  #bibleChapterSelect {
+    grid-column: 1 / 2;
+  }
+
+  .bible-font-group {
+    grid-column: 2 / 3;
+    display: flex;
+    gap: 6px;
+  }
+
+  .bible-font-group .bible-btn {
+    width: auto;
+    min-width: 40px;
+    padding: 9px 10px;
+  }
+
+  .bible-quick-pills {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .bible-pill {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+  }
+
+  .bible-passage-box {
+    padding: 14px;
+    min-height: 280px;
+    max-height: none;
+    line-height: 1.78;
+    border-radius: 14px;
+  }
+
+  .bible-chapter-heading {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .bible-footer-nav {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  #bibleStatusText {
+    order: -1;
+    width: 100%;
+    text-align: center;
+    font-size: 0.76rem;
+  }
+
+  .bible-footer-nav .bible-btn {
+    flex: 1 1 45%;
+    text-align: center;
+    padding: 9px 10px;
+    font-size: 0.84rem;
+  }
+}
+/* =========================================================
+   ONE-TIME HOLY BIBLE TAB OPENING ANIMATION (60 FPS GPU)
+   ========================================================= */
+.holy-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 251, 235, 0.34) 0%,
+    rgba(251, 191, 36, 0.16) 36%,
+    rgba(5, 8, 17, 0.88) 82%
+  );
+  will-change: opacity, transform;
+  animation: holyVeilFade 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.holy-intro-rays {
+  position: absolute;
+  width: 140vmax;
+  height: 140vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(251, 191, 36, 0.15) 0deg 9deg,
+    transparent 9deg 22deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 0%, transparent 60%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 0%, transparent 60%);
+  will-change: transform, opacity;
+  animation: holyRaysSpin 2.2s ease-out forwards;
+}
+
+.holy-intro-cross {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(3.4rem, 7vw, 5rem);
+  line-height: 1;
+  color: #fef3c7;
+  text-shadow:
+    0 0 22px rgba(251, 191, 36, 0.95),
+    0 0 48px rgba(255, 255, 255, 0.8);
+  will-change: transform, opacity;
+  animation: holyCrossRise 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.holy-intro-verse {
+  position: relative;
+  z-index: 2;
+  margin-top: 16px;
+  max-width: 460px;
+  padding: 0 22px;
+  text-align: center;
+  font-size: clamp(0.92rem, 2vw, 1.06rem);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #fef9c3;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  will-change: transform, opacity;
+  animation: holyVerseReveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#bibleView.holy-card-emerge {
+  animation: holyCardEmerge 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+@keyframes holyVeilFade {
+  0% { opacity: 0; transform: scale(0.98); }
+  18% { opacity: 1; transform: scale(1); }
+  72% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+@keyframes holyRaysSpin {
+  0% { opacity: 0; transform: rotate(0deg) scale(0.82); }
+  25% { opacity: 0.95; transform: rotate(12deg) scale(1); }
+  100% { opacity: 0; transform: rotate(28deg) scale(1.12); }
+}
+
+@keyframes holyCrossRise {
+  0% { opacity: 0; transform: translateY(18px) scale(0.72); }
+  24% { opacity: 1; transform: translateY(0) scale(1.04); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(1.08); }
+}
+
+@keyframes holyVerseReveal {
+  0%, 14% { opacity: 0; transform: translateY(10px); }
+  34% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes holyCardEmerge {
+  0% { opacity: 0; transform: translateY(16px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* =========================================================
+   DIARY TAB (Crystal-Clear Transparent + RGB Hover Glow)
+   ========================================================= */
+html body #diaryView {
+  outline: none !important;
+  background: transparent !important;
+  border: 4px solid rgba(var(--card-glow-color), 1) !important;
+  box-shadow:
+    0 0 22px rgba(var(--card-glow-color), 0.7),
+    0 0 50px rgba(var(--card-glow-color), 0.35),
+    inset 0 0 24px rgba(var(--card-glow-color), 0.24) !important;
+  border-radius: 22px;
+  padding: 16px;
+  margin-top: 0 !important;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+html body #diaryView .card,
+html body #diaryView.dashboard-grid section.card.card-full,
+html body #diaryEditorCard {
+  background: rgba(8, 12, 22, 0.16) !important;
+  border-width: 2.5px !important;
+  border-style: solid !important;
+  border-color: rgba(var(--card-glow-color), 0.95);
+  outline: none !important;
+  box-shadow:
+    0 0 18px rgba(var(--card-glow-color), 0.5),
+    inset 0 0 18px rgba(var(--card-glow-color), 0.16);
+  border-radius: 18px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+html body #diaryView .card::before,
+html body #diaryView .card::after,
+html body #diaryEditorCard::before,
+html body #diaryEditorCard::after {
+  display: none !important;
+  content: none !important;
+}
+
+html body #diaryView .card,
+html body #diaryView .card:hover,
+html body #diaryView.dashboard-grid section.card.card-full,
+html body #diaryView.dashboard-grid section.card.card-full:hover,
+html body #diaryEditorCard,
+html body #diaryEditorCard:hover,
+html body #diaryView .diary-entries-list > *,
+html body #diaryView .diary-entries-list > *:hover {
+  transform: none !important;
+  animation: none !important;
+}
+
+@keyframes diaryCardRgbGlow {
+  0%, 100% {
+    border-color: #ff4d4d;
+    box-shadow:
+      0 0 24px rgba(255, 77, 77, 0.85),
+      0 0 48px rgba(255, 77, 77, 0.4),
+      inset 0 0 22px rgba(255, 77, 77, 0.25);
+  }
+  20% {
+    border-color: #fbbf24;
+    box-shadow:
+      0 0 24px rgba(251, 191, 36, 0.85),
+      0 0 48px rgba(251, 191, 36, 0.4),
+      inset 0 0 22px rgba(251, 191, 36, 0.25);
+  }
+  40% {
+    border-color: #10b981;
+    box-shadow:
+      0 0 24px rgba(16, 185, 129, 0.85),
+      0 0 48px rgba(16, 185, 129, 0.4),
+      inset 0 0 22px rgba(16, 185, 129, 0.25);
+  }
+  60% {
+    border-color: #06b6d4;
+    box-shadow:
+      0 0 24px rgba(6, 182, 212, 0.85),
+      0 0 48px rgba(6, 182, 212, 0.4),
+      inset 0 0 22px rgba(6, 182, 212, 0.25);
+  }
+  80% {
+    border-color: #a855f7;
+    box-shadow:
+      0 0 24px rgba(168, 85, 247, 0.85),
+      0 0 48px rgba(168, 85, 247, 0.4),
+      inset 0 0 22px rgba(168, 85, 247, 0.25);
+  }
+}
+
+#diaryView .card-title-left {
+  color: #ffffff !important;
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.92),
+    0 0 14px rgba(var(--card-glow-color), 0.75) !important;
+}
+
+#diaryView .profile-label,
+#diaryView #diaryWordCount {
+  color: #f8fafc !important;
+  text-shadow:
+    0 1px 5px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(var(--card-glow-color), 0.55) !important;
+}
+
+#diaryView input,
+#diaryView select,
+#diaryView .task-input,
+#diaryView .mhh-select {
+  background: rgba(8, 12, 22, 0.34) !important;
+  color: #ffffff !important;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(255, 255, 255, 0.45) !important;
+  border: 1.5px solid rgba(var(--card-glow-color), 0.8) !important;
+  box-shadow: 0 0 10px rgba(var(--card-glow-color), 0.22) !important;
+}
+
+#diaryView select option {
+  background: #0c1220;
+  color: #f8fafc;
+}
+
+#diaryView input:focus,
+#diaryView select:focus,
+#diaryView .diary-editor-textarea:focus {
+  border-color: rgba(var(--card-glow-color), 1) !important;
+  background: rgba(12, 18, 32, 0.48) !important;
+  box-shadow:
+    0 0 18px rgba(var(--card-glow-color), 0.55),
+    inset 0 0 18px rgba(var(--card-glow-color), 0.2) !important;
+}
+
+#diaryView .diary-font-pill {
+  background: rgba(8, 12, 22, 0.3) !important;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(var(--card-glow-color), 0.72) !important;
+  box-shadow: 0 0 8px rgba(var(--card-glow-color), 0.2);
+  transition: all 0.2s ease;
+}
+
+#diaryView .diary-font-pill:hover,
+#diaryView .diary-font-pill.active {
+  background: rgba(var(--card-glow-color), 0.28) !important;
+  border-color: rgba(var(--card-glow-color), 1) !important;
+  box-shadow: 0 0 14px rgba(var(--card-glow-color), 0.6) !important;
+  color: #ffffff !important;
+}
+
+#diaryView .diary-editor-textarea {
+  background: rgba(8, 12, 22, 0.26) !important;
+  border: 1.5px solid rgba(var(--card-glow-color), 0.82) !important;
+  box-shadow:
+    0 0 18px rgba(var(--card-glow-color), 0.38),
+    inset 0 0 22px rgba(var(--card-glow-color), 0.16) !important;
+  color: #ffffff !important;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 10px rgba(255, 255, 255, 0.52),
+    0 0 22px rgba(var(--card-glow-color), 0.65) !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--card-glow-color), 0.75) transparent;
+}
+
+#diaryView .diary-editor-textarea::placeholder,
+#diaryView input::placeholder {
+  color: rgba(241, 245, 249, 0.68) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+#diaryView .diary-editor-textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+#diaryView .diary-editor-textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#diaryView .diary-editor-textarea::-webkit-scrollbar-thumb {
+  background: rgba(var(--card-glow-color), 0.75);
+  border-radius: 999px;
+}
+
+#diaryView #newDiaryBtn {
+  background: rgba(8, 12, 22, 0.34) !important;
+  border: 1.5px solid rgba(var(--card-glow-color), 0.8) !important;
+  box-shadow: 0 0 10px rgba(var(--card-glow-color), 0.25) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+#diaryView #saveDiaryBtn {
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45) !important;
+}
+
+#diaryView .diary-entries-list > * {
+  background: rgba(8, 12, 22, 0.28) !important;
+  border: 1.5px solid rgba(var(--card-glow-color), 0.78);
+  box-shadow:
+    0 0 14px rgba(var(--card-glow-color), 0.32),
+    inset 0 0 16px rgba(var(--card-glow-color), 0.14);
+  color: #ffffff !important;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 10px rgba(255, 255, 255, 0.48),
+    0 0 20px rgba(var(--card-glow-color), 0.6) !important;
+}
+
+@media (max-width: 768px) {
+  #diaryView,
+  #diaryView .card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #diaryView .card {
+    background: rgba(8, 12, 22, 0.28) !important;
+  }
+}
+/* =========================================================
+   REMOVE BLUR FROM BOTH DIARY & BIBLE TABS (Crystal Clear)
+   ========================================================= */
+html body #bibleView,
+html body #bibleView *,
+html body #diaryView,
+html body #diaryView.dashboard-grid,
+html body #diaryView .card,
+html body #diaryView.dashboard-grid section.card.card-full,
+html body #diaryEditorCard,
+html body #diaryView * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body #bibleView .bible-card,
+html body #bibleView .bible-card:hover {
+  transform: none !important;
+  animation: none !important;
+}
+/* =========================================================
+   UNIFIED 4PX MAIN OUTER BORDER ACROSS EVERY TAB
+   ========================================================= */
+html body #dashboardView,
+html body #profileView,
+html body #diaryView,
+html body #bibleView {
+  outline: none !important;
+  background: transparent !important;
+  border: 4px solid rgba(var(--card-glow-color), 1) !important;
+  box-shadow:
+    0 0 22px rgba(var(--card-glow-color), 0.7),
+    0 0 50px rgba(var(--card-glow-color), 0.35),
+    inset 0 0 24px rgba(var(--card-glow-color), 0.24) !important;
+  border-radius: 22px !important;
+  padding: 16px !important;
+  margin-top: 0 !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+@media (max-width: 768px) {
+  html body #dashboardView,
+  html body #profileView,
+  html body #diaryView,
+  html body #bibleView {
+    padding: 8px !important;
+    border-radius: 18px !important;
+  }
+}
+/* =========================================================
+   UNIQUE COMMAND-CROWN HEADER CARD (Prismatic Border + Sweep)
+   ========================================================= */
+html body header.dashboard-header {
+  position: relative !important;
+  overflow: hidden !important;
+  border: none !important;
+  border-radius: 22px !important;
+  background: linear-gradient(
+    120deg,
+    rgba(6, 10, 18, 0.74) 0%,
+    rgba(12, 18, 32, 0.34) 50%,
+    rgba(6, 10, 18, 0.74) 100%
+  ) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 0 26px rgba(var(--card-glow-color), 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(251, 191, 36, 0.35) !important;
+  transform: none !important;
+  transition: box-shadow 0.35s ease !important;
+}
+
+/* 4px Prismatic Gold + Wallpaper-Accent + Specular White Border Ring */
+html body header.dashboard-header::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 4px !important;
+  background: linear-gradient(
+    115deg,
+    #fbbf24 0%,
+    rgba(var(--card-glow-color), 1) 30%,
+    #ffffff 50%,
+    rgba(var(--card-glow-color), 1) 70%,
+    #38bdf8 100%
+  ) !important;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+/* Glass Light-Sweep Shimmer on Hover */
+html body header.dashboard-header::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 55% !important;
+  height: 100% !important;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 80%
+  ) !important;
+  transform: translateX(-160%) !important;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+html body header.dashboard-header:hover::after {
+  transform: translateX(260%) !important;
+}
+
+/* Distinct Cockpit Pills Inside the Header */
+html body header.dashboard-header .tos-credit-badge,
+html body header.dashboard-header .datetime-badge {
+  background: rgba(6, 10, 18, 0.58) !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  box-shadow: 0 0 12px rgba(var(--card-glow-color), 0.25) !important;
+}
+
+html body header.dashboard-header .nav-tabs {
+  background: rgba(6, 10, 18, 0.62) !important;
+  border: 1px solid rgba(var(--card-glow-color), 0.65) !important;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45) !important;
+  padding: 4px !important;
+}
+
+html body header.dashboard-header .nav-tab-btn.active {
+  background: linear-gradient(
+    135deg,
+    rgba(251, 191, 36, 0.32),
+    rgba(var(--card-glow-color), 0.42)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 14px rgba(var(--card-glow-color), 0.55) !important;
+}
+
+@media (max-width: 768px) {
+  html body header.dashboard-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(
+      135deg,
+      rgba(6, 10, 18, 0.78) 0%,
+      rgba(12, 18, 32, 0.52) 55%,
+      rgba(6, 10, 18, 0.78) 100%
+    ) !important;
+  }
+
+  /* Slimmer 3px prismatic rim on mobile */
+  html body header.dashboard-header::before {
+    padding: 3px !important;
+  }
+
+  /* Row 1: Compact brand logo & title */
+  html body header.dashboard-header .brand-group {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  html body header.dashboard-header .brand-group img {
+    height: 42px !important;
+    width: auto !important;
+  }
+
+  html body header.dashboard-header .brand-name,
+  html body header.dashboard-header .user-greeting {
+    font-size: 0.98rem !important;
+    line-height: 1.15 !important;
+  }
+
+  html body header.dashboard-header .brand-subtitle {
+    font-size: 0.68rem !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Row 2: Ultra-slim credit pill (add display: none !important; here if you want it even shorter) */
+  html body header.dashboard-header .tos-credit-badge {
+    align-self: flex-start !important;
+    padding: 2px 9px !important;
+    font-size: 0.66rem !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+  }
+
+  /* Container for compact utility row + full-width nav tabs */
+  html body header.dashboard-header .header-right-tools {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* Row 3: All 3 icon buttons grouped left + date/time badge flush right */
+  html body header.dashboard-header #wpModeToggleBtn { order: 1; }
+  html body header.dashboard-header #wpPauseBtn { order: 2; }
+  html body header.dashboard-header #musicToggleBtn { order: 3; }
+
+  html body header.dashboard-header .sound-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    font-size: 0.82rem !important;
+    flex-shrink: 0 !important;
+    border-radius: 9px !important;
+  }
+
+  html body header.dashboard-header #dateTimeBadge {
+    order: 4;
+    margin-left: auto !important;
+    padding: 4px 8px !important;
+    height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Row 4: Full-width native-style mobile tab bar */
+  html body header.dashboard-header .nav-tabs {
+    order: 5;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    padding: 3px !important;
+    margin-top: 2px !important;
+    box-sizing: border-box !important;
+  }
+
+  html body header.dashboard-header .nav-tab-btn {
+    padding: 6px 2px !important;
+    font-size: 0.74rem !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+}
+/* =========================================================
+   MONTHLY HEAD TO HEAD COMPARISON BARS
+   ========================================================= */
+.mhh-compare-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 12px 14px;
+  background: rgba(6, 10, 18, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.mhh-bar-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.mhh-winner-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  white-space: nowrap;
+}
+
+.mhh-winner-badge.has-leader {
+  color: #ffffff;
+  background: rgba(var(--card-glow-color), 0.22);
+  border-color: rgba(var(--card-glow-color), 0.7);
+  box-shadow: 0 0 12px rgba(var(--card-glow-color), 0.3);
+}
+
+.mhh-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mhh-bar-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.mhh-bar-labels .is-leader-text {
+  color: rgb(var(--card-glow-color));
+  text-shadow: 0 0 10px rgba(var(--card-glow-color), 0.45);
+}
+
+.mhh-bar-metric {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: rgba(226, 232, 240, 0.68);
+  text-align: center;
+}
+
+.mhh-bar-track {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+.mhh-bar-track-lg {
+  height: 15px;
+}
+
+.mhh-bar-seg {
+  height: 100%;
+  min-width: 0;
+  background: rgba(148, 163, 184, 0.28);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mhh-bar-seg.is-leader {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--card-glow-color), 0.78),
+    rgb(var(--card-glow-color))
+  );
+  box-shadow: 0 0 14px rgba(var(--card-glow-color), 0.65);
+}
+
+.mhh-bar-seg.is-trailing {
+  background: rgba(148, 163, 184, 0.32);
+}
+
+.mhh-bar-seg.is-tied {
+  background: rgba(var(--card-glow-color), 0.52);
+}
+
+.mhh-bar-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .mhh-bar-subgrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .mhh-bar-summary {
+    justify-content: center;
+  }
+}
+/* =========================================================
+   WALLPAPER-SYNCED SCROLLBARS (ALL CARDS & TABS)
+   ========================================================= */
+:root {
+  color-scheme: dark;
+}
+
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-button,
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: rgba(6, 10, 18, 0.35);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--card-glow-color, 56, 189, 248), 0.72),
+    rgb(var(--card-glow-color, 56, 189, 248))
+  );
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--card-glow-color, 56, 189, 248));
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-corner,
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox fallback (wrapped so it doesn't override ::-webkit-scrollbar in Brave/Chrome) */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--card-glow-color, 56, 189, 248)) rgba(6, 10, 18, 0.35);
+  }
+}
+
+
   </style>
 </head>
 <body>
@@ -3596,6 +4802,7 @@ header.dashboard-header {
           <button type="button" class="nav-tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">Dashboard</button>
           <button type="button" class="nav-tab-btn" id="tabProfileBtn" onclick="switchTab('profile')">Profile</button>
           <button type="button" class="nav-tab-btn" id="tabDiaryBtn" onclick="switchTab('diary')">Diary</button>
+          <button type="button" class="nav-tab-btn" id="bibleTabBtn" data-tab="bible">Bible</button>
         </div>
 
         <button type="button" class="sound-btn" id="musicToggleBtn" title="Play / Pause Music">
@@ -3610,16 +4817,14 @@ header.dashboard-header {
       </div>
     </header>
 
-    <!-- DASHBOARD VIEW -->
+ <!-- DASHBOARD VIEW -->
     <div class="dashboard-grid" id="dashboardView">
       <div class="quote-card">
-        <div class="quote-icon" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 32px;">
-          <svg width="22" height="28" viewBox="0 0 24 32" fill="#38bdf8">
-            <path d="M9 2h6v6h6v5h-6v17H9V13H3V8h6V2z"/>
-          </svg>
+        <div class="quote-icon" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 32px; font-family: Georgia, serif; font-size: 2.3rem; line-height: 1; color: var(--accent); padding-top: 8px;" aria-hidden="true">
+          “
         </div>
 
-      <div class="quote-content" id="quoteWrap">
+        <div class="quote-content" id="quoteWrap">
           <div id="quoteText">"We are what we repeatedly do. Excellence, then, is not an act, but a habit."</div>
           <div id="quoteAuthor" class="quote-author">— Will Durant</div>
         </div>
@@ -3633,13 +4838,18 @@ header.dashboard-header {
 
       <section class="card card-full">
         <div class="card-title">
-          <div class="card-title-left">📖 LIVE SCRIPTURE</div>
+          <div class="card-title-left" style="display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="19" viewBox="0 0 24 32" fill="var(--accent)" style="flex-shrink: 0;" aria-hidden="true">
+              <path d="M9 2h6v6h6v5h-6v17H9V13H3V8h6V2z"/>
+            </svg>
+            <span>LIVE SCRIPTURE</span>
+          </div>
           <button type="button" class="cal-btn" id="fetchVerseBtn" style="font-size: 0.75rem; padding: 4px 8px;">NEW VERSE</button>
         </div>
         <div id="liveVerseText" style="font-size: 0.88rem; color: #f1f5f9; font-style: italic; line-height: 1.4; margin-top: 4px;">
           Loading scripture.🔃
         </div>
-        <div id="liveVerseReference" style="font-size: 0.78rem; color: #38bdf8; font-weight: 600; margin-top: 6px; text-align: right;">
+        <div id="liveVerseReference" style="font-size: 0.78rem; color: var(--accent); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); font-weight: 600; margin-top: 6px; text-align: right;">
           —
         </div>
       </section>
@@ -3776,8 +4986,168 @@ header.dashboard-header {
               <span>Daily Avg:</span><span id="sidePreviousAvg">0.0</span>
             </div>
           </div>
+      </div>
+
+      <!-- Monthly Head to Head Full-Width Comparison Bar (No Percentages) -->
+      <style>
+        html body #mhhCompareBars {
+          position: relative !important;
+          display: flex !important;
+          align-items: stretch !important;
+          gap: 4px !important;
+          width: 100% !important;
+          height: 28px !important;
+          min-height: 0 !important;
+          padding: 3px !important;
+          margin: 2px 0 0 0 !important;
+          border-radius: 999px !important;
+          background: rgba(6, 10, 18, 0.62) !important;
+          border: 1.5px solid rgba(var(--card-glow-color), 0.55) !important;
+          box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5) !important;
+          box-sizing: border-box !important;
+          overflow: hidden !important;
+        }
+        html body #mhhCompareBars .mhh-fill-seg {
+          height: 100% !important;
+          min-width: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: none !important;
+          border-radius: 999px !important;
+          background: rgba(148, 163, 184, 0.30) !important;
+          transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease !important;
+        }
+        html body #mhhCompareBars .mhh-fill-seg.is-winner {
+          background: linear-gradient(
+            90deg,
+            rgba(var(--card-glow-color), 0.72),
+            rgb(var(--card-glow-color))
+          ) !important;
+          box-shadow: 0 0 16px rgba(var(--card-glow-color), 0.7) !important;
+        }
+        html body #mhhCompareBars .mhh-fill-seg.is-tied {
+          background: rgba(var(--card-glow-color), 0.52) !important;
+        }
+        html body #mhhCompareBars .mhh-fill-labels {
+          position: absolute !important;
+          inset: 0 !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          padding: 0 14px !important;
+          margin: 0 !important;
+          border: none !important;
+          background: transparent !important;
+          pointer-events: none !important;
+          font-size: 0.78rem !important;
+          font-weight: 800 !important;
+          color: #ffffff !important;
+          text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85) !important;
+        }
+        html body #mhhCompareBars .mhh-fill-labels .is-loser-text {
+          color: rgba(241, 245, 249, 0.82) !important;
+        }
+        @media (max-width: 640px) {
+          html body #mhhCompareBars {
+            height: 24px !important;
+          }
+          html body #mhhCompareBars .mhh-fill-labels {
+            padding: 0 10px !important;
+            font-size: 0.72rem !important;
+          }
+        }
+      </style>
+
+      <div id="mhhCompareBars">
+        <div class="mhh-fill-seg" id="mhhBarLeft" style="width: 50%;"></div>
+        <div class="mhh-fill-seg" id="mhhBarRight" style="width: 50%;"></div>
+        <div class="mhh-fill-labels">
+          <span id="mhhLabelLeft">0 pts</span>
+          <span id="mhhLabelRight">0 pts</span>
         </div>
-      </section>
+      </div>
+
+      <script>
+        (function () {
+          const barWrap = document.getElementById("mhhCompareBars");
+          if (!barWrap) return;
+          const section = barWrap.closest("section");
+          const lBar = document.getElementById("mhhBarLeft");
+          const rBar = document.getElementById("mhhBarRight");
+          const lTxt = document.getElementById("mhhLabelLeft");
+          const rTxt = document.getElementById("mhhLabelRight");
+          let lastLeft = null;
+          let lastRight = null;
+
+          function getPts() {
+            const pEl = document.getElementById("sidePreviousPts");
+            const cEl =
+              document.getElementById("sideCurrentPts") ||
+              (section
+                ? section.querySelector(".compare-box:first-child .compare-stat-row:first-of-type span:last-child, [id*='CurrentPts' i]")
+                : null);
+
+            let left = cEl ? parseFloat(cEl.textContent) : NaN;
+            let right = pEl ? parseFloat(pEl.textContent) : NaN;
+
+            if ((isNaN(left) || isNaN(right)) && section) {
+              const rows = Array.from(section.querySelectorAll(".compare-stat-row"));
+              const totalRows = rows.filter((r) => /total\s*pts/i.test(r.textContent));
+              if (totalRows.length >= 2) {
+                const nums = totalRows.map((r) =>
+                  parseFloat((r.querySelector("span:last-child") || r).textContent.replace(/[^\d.-]/g, ""))
+                );
+                if (isNaN(left)) left = nums[0];
+                if (isNaN(right)) right = nums[1];
+              }
+            }
+
+            return [
+              Math.max(0, Number.isFinite(left) ? left : 0),
+              Math.max(0, Number.isFinite(right) ? right : 0)
+            ];
+          }
+
+          function syncBar() {
+            const [leftPts, rightPts] = getPts();
+            if (leftPts === lastLeft && rightPts === lastRight) return;
+            lastLeft = leftPts;
+            lastRight = rightPts;
+
+            const sum = leftPts + rightPts;
+            const leftW = sum > 0 ? (leftPts / sum) * 100 : 50;
+            const rightW = sum > 0 ? 100 - leftW : 50;
+
+            lBar.style.display = sum > 0 && leftPts === 0 ? "none" : "block";
+            rBar.style.display = sum > 0 && rightPts === 0 ? "none" : "block";
+            lBar.style.width = `${leftW.toFixed(1)}%`;
+            rBar.style.width = `${rightW.toFixed(1)}%`;
+
+            lBar.classList.toggle("is-winner", leftPts > rightPts);
+            lBar.classList.toggle("is-tied", sum > 0 && leftPts === rightPts);
+            rBar.classList.toggle("is-winner", rightPts > leftPts);
+            rBar.classList.toggle("is-tied", sum > 0 && leftPts === rightPts);
+
+            lTxt.textContent = `${leftPts} ${leftPts === 1 ? "pt" : "pts"}`;
+            rTxt.textContent = `${rightPts} ${rightPts === 1 ? "pt" : "pts"}`;
+            lTxt.classList.toggle("is-loser-text", leftPts < rightPts);
+            rTxt.classList.toggle("is-loser-text", rightPts < leftPts);
+          }
+
+          syncBar();
+          const observeTarget = section
+            ? section.querySelector(".compare-boxes-grid") || section
+            : null;
+          if (observeTarget) {
+            const obs = new MutationObserver(() => syncBar());
+            obs.observe(observeTarget, { childList: true, subtree: true, characterData: true });
+          }
+          window.addEventListener("load", syncBar);
+          setTimeout(syncBar, 300);
+          setTimeout(syncBar, 1200);
+        })();
+      </script>
+    </section>
 
       <section class="card card-full">
         <div class="actions-strip">
@@ -4018,6 +5388,7 @@ header.dashboard-header {
             <span id="diarySaveStatus" style="font-size: 0.76rem; color: var(--success); font-weight: 700; opacity: 0; transition: opacity 0.25s ease;">Saved!</span>
           </div>
         </div>
+      
 
         <div class="diary-toolbar">
           <div class="profile-field-group">
@@ -4093,6 +5464,51 @@ header.dashboard-header {
         <div class="diary-entries-list" id="diaryEntriesList"></div>
       </section>
     </div>
+    <!-- BIBLE READER TAB -->
+<div id="bibleView" style="display: none;">
+  <div class="bible-card">
+    <div class="bible-header-row">
+      <div class="bible-title">✝️ HOLY BIBLE • SCRIPTURE READER</div>
+      <div id="bibleBookmarkBadge" style="font-size: 0.85rem; color: #fbbf24; font-weight: 600;">
+        Tap any verse to highlight
+      </div>
+    </div>
+
+    <div class="bible-controls">
+      <select id="bibleBookSelect" class="bible-select" aria-label="Select Bible Book"></select>
+      <select id="bibleChapterSelect" class="bible-select" aria-label="Select Chapter"></select>
+      <select id="bibleTranslationSelect" class="bible-select" aria-label="Select Translation">
+        <option value="kjv">KJV (King James)</option>
+        <option value="web">WEB (World English)</option>
+        <option value="asv">ASV (American Standard)</option>
+      </select>
+      <div class="bible-font-group">
+        <button type="button" id="bibleFontDown" class="bible-btn" title="Smaller text">A-</button>
+        <button type="button" id="bibleFontUp" class="bible-btn" title="Larger text">A+</button>
+      </div>
+    </div>
+
+    <div class="bible-quick-pills">
+      <button type="button" class="bible-pill" data-book="Psalms" data-chapter="23">Psalms 23</button>
+      <button type="button" class="bible-pill" data-book="Psalms" data-chapter="91">Psalms 91</button>
+      <button type="button" class="bible-pill" data-book="Proverbs" data-chapter="3">Proverbs 3</button>
+      <button type="button" class="bible-pill" data-book="Matthew" data-chapter="5">Matthew 5</button>
+      <button type="button" class="bible-pill" data-book="John" data-chapter="3">John 3</button>
+      <button type="button" class="bible-pill" data-book="Romans" data-chapter="8">Romans 8</button>
+      <button type="button" class="bible-pill" data-book="Philippians" data-chapter="4">Philippians 4</button>
+    </div>
+
+    <div id="biblePassageBox" class="bible-passage-box">
+      Loading Scripture...
+    </div>
+
+    <div class="bible-footer-nav">
+      <button type="button" id="biblePrevChapter" class="bible-btn">← Previous Chapter</button>
+      <span id="bibleStatusText" style="font-size: 0.85rem; color: #94a3b8;">Offline cache ready</span>
+      <button type="button" id="bibleNextChapter" class="bible-btn">Next Chapter →</button>
+    </div>
+  </div>
+</div>
 
   <div class="modal-overlay" id="dayModal">
     <div class="modal-box">
@@ -4937,10 +6353,12 @@ function switchTab(tabName) {
           const target = (typeof state.targetScore === "number" && state.targetScore > 0) ? state.targetScore : 1;
           cell.classList.add(record.status === "beat" || dayScore >= target ? "beat" : "behind");
 
-          const ptsBadge = document.createElement("span");
-          ptsBadge.className = "day-points-badge";
-          ptsBadge.textContent = `${dayScore}p`;
-          cell.appendChild(ptsBadge);
+if (dayScore > 0) {
+            const ptsBadge = document.createElement("span");
+            ptsBadge.className = "day-points-badge";
+            ptsBadge.textContent = `${dayScore}p`;
+            cell.appendChild(ptsBadge);
+          }
 
           if (record.photo) {
             const dot = document.createElement("div");
@@ -6574,11 +7992,20 @@ function syncThemeWithWallpaper(img) {
         const outG = Math.round(hue2rgb(p, q, h) * 255);
         const outB = Math.round(hue2rgb(p, q, h - 1 / 3) * 255);
 const root = document.documentElement;
+    const hslToRgbList = (hue, sat, light) => {
+       const nh = ((hue % 1) + 1) % 1;
+       const q2 = light < 0.5 ? light * (1 + sat) : light + sat - light * sat;
+       const p2 = 2 * light - q2;
+       return `${Math.round(hue2rgb(p2, q2, nh + 1 / 3) * 255)}, ${Math.round(hue2rgb(p2, q2, nh) * 255)}, ${Math.round(hue2rgb(p2, q2, nh - 1 / 3) * 255)}`;
+     };
+     const mottoSat = Math.max(s, 0.9);
      root.style.setProperty("--accent", `rgb(${outR}, ${outG}, ${outB})`);
      root.style.setProperty("--accent-rgb", `${outR}, ${outG}, ${outB}`);
      root.style.setProperty("--card-glow-color", `${outR}, ${outG}, ${outB}`);
+     root.style.setProperty("--motto-c1", hslToRgbList(h - 0.09, mottoSat, 0.66));
+     root.style.setProperty("--motto-c2", hslToRgbList(h + 0.01, Math.min(1, mottoSat + 0.05), 0.80));
+     root.style.setProperty("--motto-c3", hslToRgbList(h + 0.11, mottoSat, 0.66));
      if (typeof renderChart === "function") renderChart(1);
-
         // <-- PASTE THE BRIGHTNESS CHECK CODE HERE
 
       } catch (err) {
@@ -7068,5 +8495,1017 @@ function stopWallpaperSlideshow() {
   <div id="photoLightbox" onclick="this.classList.remove('active')">
     <img id="lightboxImg" src="" alt="Full preview" />
   </div>
+ <script>
+  (function initSmoothWallpaperCrossfade() {
+    const layerA = document.createElement("div");
+    const layerB = document.createElement("div");
+    layerA.className = "wp-crossfade-layer";
+    layerB.className = "wp-crossfade-layer";
+    document.body.prepend(layerB);
+    document.body.prepend(layerA);
+
+    let activeLayer = layerA;
+    let inactiveLayer = layerB;
+    let currentUrl = "";
+    let swapToken = 0;
+
+    function extractUrl(raw) {
+      if (!raw || raw === "none") return "";
+      const m = String(raw).match(/url\(["']?([^"')]+)["']?\)/i);
+      return m ? m[1] : "";
+    }
+
+    function getActiveUrl() {
+      // 1. Check full-screen background/wallpaper elements first (ignoring thumbnails/modals)
+      const nodes = document.querySelectorAll("div, img, section");
+      for (const el of nodes) {
+        if (el === layerA || el === layerB || el.closest(".container, [id*='modal' i], [class*='modal' i]")) continue;
+        if (el.offsetWidth < window.innerWidth * 0.8 || el.offsetHeight < window.innerHeight * 0.8) continue;
+        if (el.tagName === "IMG" && el.src) {
+          el.style.opacity = "0";
+          return el.src;
+        }
+        const u = extractUrl(el.style.backgroundImage) || extractUrl(getComputedStyle(el).backgroundImage);
+        if (u) {
+          el.style.opacity = "0";
+          return u;
+        }
+      }
+
+      // 2. Check inline styles & CSS variables on html/body
+      for (const target of [document.body, document.documentElement]) {
+        const inlineUrl = extractUrl(target.style.backgroundImage) || extractUrl(target.style.background);
+        if (inlineUrl) return inlineUrl;
+        const varUrl = extractUrl(target.getAttribute("style"));
+        if (varUrl) return varUrl;
+      }
+
+      // 3. Check pseudo-elements first, static computed body background last
+      const fallbacks = [
+        getComputedStyle(document.body, "::after").backgroundImage,
+        getComputedStyle(document.body, "::before").backgroundImage,
+        getComputedStyle(document.body).backgroundImage
+      ];
+      for (const raw of fallbacks) {
+        const u = extractUrl(raw);
+        if (u) return u;
+      }
+      return "";
+    }
+
+    function crossfadeTo(url) {
+      if (!url || url === currentUrl) return;
+      currentUrl = url;
+      const token = ++swapToken;
+      const img = new Image();
+      img.src = url;
+
+      const swap = () => {
+        if (token !== swapToken) return;
+        inactiveLayer.style.backgroundImage = `url("${url}")`;
+        requestAnimationFrame(() => {
+          if (token !== swapToken) return;
+          inactiveLayer.style.opacity = "1";
+          activeLayer.style.opacity = "0";
+          [activeLayer, inactiveLayer] = [inactiveLayer, activeLayer];
+        });
+      };
+      img.decode ? img.decode().then(swap).catch(swap) : (img.onload = img.onerror = swap);
+    }
+
+    function sync() {
+      const url = getActiveUrl();
+      if (!url) return;
+      if (!currentUrl) {
+        currentUrl = url;
+        activeLayer.style.backgroundImage = `url("${url}")`;
+        activeLayer.style.opacity = "1";
+      } else if (url !== currentUrl) {
+        crossfadeTo(url);
+      }
+    }
+
+    const origSetProp = CSSStyleDeclaration.prototype.setProperty;
+    CSSStyleDeclaration.prototype.setProperty = function (prop, val, priority) {
+      origSetProp.call(this, prop, val, priority);
+      if (String(val).includes("url(")) sync();
+    };
+
+    sync();
+    new MutationObserver(sync).observe(document.documentElement, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["style", "class", "src"]
+    });
+
+    window.addEventListener("load", () => {
+      sync();
+      [
+        "wallpaper.jpg", "wallpaper2.jpg", "wallpaper3.jpg", "wallpaper4.jpg",
+        "wallpaper5.jpg", "wallpaper6.jpg", "wallpaper7.jpg", "wallpaper8.jpg"
+      ].forEach((src) => {
+        const i = new Image();
+        i.src = src;
+        if (i.decode) i.decode().catch(() => {});
+      });
+    });
+  })();
+  </script>
+  <script>
+  (function initHolyBibleTab() {
+    const BIBLE_BOOKS = [
+      // Old Testament
+      ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27], ["Numbers", 36], ["Deuteronomy", 34],
+      ["Joshua", 24], ["Judges", 21], ["Ruth", 4], ["1 Samuel", 31], ["2 Samuel", 24],
+      ["1 Kings", 22], ["2 Kings", 25], ["1 Chronicles", 29], ["2 Chronicles", 36], ["Ezra", 10],
+      ["Nehemiah", 13], ["Esther", 10], ["Job", 42], ["Psalms", 150], ["Proverbs", 31],
+      ["Ecclesiastes", 12], ["Song of Solomon", 8], ["Isaiah", 66], ["Jeremiah", 52], ["Lamentations", 5],
+      ["Ezekiel", 48], ["Daniel", 12], ["Hosea", 14], ["Joel", 3], ["Amos", 9],
+      ["Obadiah", 1], ["Jonah", 4], ["Micah", 7], ["Nahum", 3], ["Habakkuk", 3],
+      ["Zephaniah", 3], ["Haggai", 2], ["Zechariah", 14], ["Malachi", 4],
+      // New Testament
+      ["Matthew", 28], ["Mark", 16], ["Luke", 24], ["John", 21], ["Acts", 28],
+      ["Romans", 16], ["1 Corinthians", 16], ["2 Corinthians", 13], ["Galatians", 6], ["Ephesians", 6],
+      ["Philippians", 4], ["Colossians", 4], ["1 Thessalonians", 5], ["2 Thessalonians", 3],
+      ["1 Timothy", 6], ["2 Timothy", 4], ["Titus", 3], ["Philemon", 1], ["Hebrews", 13],
+      ["James", 5], ["1 Peter", 5], ["2 Peter", 3], ["1 John", 5], ["2 John", 1],
+      ["3 John", 1], ["Jude", 1], ["Revelation", 22]
+    ];
+
+    const bibleView = document.getElementById("bibleView");
+    const bibleTabBtn = document.getElementById("bibleTabBtn");
+    const bookSelect = document.getElementById("bibleBookSelect");
+    const chapterSelect = document.getElementById("bibleChapterSelect");
+    const transSelect = document.getElementById("bibleTranslationSelect");
+    const passageBox = document.getElementById("biblePassageBox");
+    const statusText = document.getElementById("bibleStatusText");
+    const bookmarkBadge = document.getElementById("bibleBookmarkBadge");
+    if (!bibleView || !bibleTabBtn || !bookSelect) return;
+
+    // 1. Wire tab switching cleanly without overlapping Dashboard/Profile/Diary
+    const otherViews = ["dashboardView", "profileView", "diaryView"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    bibleTabBtn.addEventListener("click", () => {
+      otherViews.forEach((v) => (v.style.display = "none"));
+      document.querySelectorAll(".nav-tabs button").forEach((b) => b.classList.remove("active"));
+      bibleTabBtn.classList.add("active");
+      bibleView.style.display = "block";
+    });
+
+    document.querySelectorAll(".nav-tabs button").forEach((btn) => {
+      if (btn === bibleTabBtn) return;
+      btn.addEventListener("click", () => {
+        bibleTabBtn.classList.remove("active");
+        bibleView.style.display = "none";
+      });
+    });
+
+    // 2. Populate all 66 books (grouped into OT & NT)
+    const otGroup = document.createElement("optgroup");
+    otGroup.label = "Old Testament (39)";
+    const ntGroup = document.createElement("optgroup");
+    ntGroup.label = "New Testament (27)";
+
+    BIBLE_BOOKS.forEach(([name], idx) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      (idx < 39 ? otGroup : ntGroup).appendChild(opt);
+    });
+    bookSelect.appendChild(otGroup);
+    bookSelect.appendChild(ntGroup);
+
+    // 3. Load saved reading state & verse highlights
+    const STATE_KEY = "tos_bible_state_v1";
+    const CACHE_KEY = "tos_bible_chapters_v1";
+    const MARKS_KEY = "tos_bible_highlights_v1";
+
+    let state = { book: "Psalms", chapter: 23, translation: "kjv", fontSize: 1.05 };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATE_KEY));
+      if (saved && saved.book) state = { ...state, ...saved };
+    } catch (_) {}
+
+    let highlights = {};
+    try {
+      highlights = JSON.parse(localStorage.getItem(MARKS_KEY)) || {};
+    } catch (_) {}
+
+    function updateBookmarkCount() {
+      const count = Object.keys(highlights).length;
+      bookmarkBadge.textContent = count > 0
+        ? `★ ${count} highlighted verse${count === 1 ? "" : "s"}`
+        : "Tap any verse to highlight";
+    }
+
+    function populateChapters(bookName, selectedChapter) {
+      const entry = BIBLE_BOOKS.find(([b]) => b === bookName) || BIBLE_BOOKS[0];
+      const total = entry[1];
+      chapterSelect.innerHTML = "";
+      for (let i = 1; i <= total; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `Chapter ${i}`;
+        chapterSelect.appendChild(opt);
+      }
+      chapterSelect.value = String(Math.min(Math.max(1, selectedChapter), total));
+    }
+
+    function renderChapter(data) {
+      const refTitle = `${state.book} ${state.chapter} (${state.translation.toUpperCase()})`;
+      const heading = `<div class="bible-chapter-heading">${refTitle}</div>`;
+      const versesHtml = (data.verses || [])
+        .map((v) => {
+          const key = `${state.book}|${state.chapter}|${v.verse}`;
+          const activeClass = highlights[key] ? " bookmarked" : "";
+          const cleanText = String(v.text || "").replace(/\s+/g, " ").trim();
+          return `<span class="bible-verse${activeClass}" data-vkey="${key}"><span class="bible-verse-num">${v.verse}</span>${cleanText} </span>`;
+        })
+        .join("");
+
+      passageBox.innerHTML = heading + (versesHtml || `<p>${data.text || "No verses found."}</p>`);
+      passageBox.scrollTop = 0;
+      updateBookmarkCount();
+    }
+
+    async function loadChapter(book, chapter, translation) {
+      state = { ...state, book, chapter: Number(chapter), translation };
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+
+      bookSelect.value = state.book;
+      populateChapters(state.book, state.chapter);
+      transSelect.value = state.translation;
+      passageBox.style.setProperty("--bible-font-size", `${state.fontSize}rem`);
+
+      const cacheId = `${state.translation}:${state.book}:${state.chapter}`;
+      let cache = {};
+      try {
+        cache = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+      } catch (_) {}
+
+      if (cache[cacheId]) {
+        statusText.textContent = "Loaded from offline cache";
+        renderChapter(cache[cacheId]);
+        return;
+      }
+
+      passageBox.innerHTML = `<div style="opacity:0.75;">Loading ${state.book} ${state.chapter}...</div>`;
+      statusText.textContent = "Fetching scripture...";
+
+      try {
+        const query = encodeURIComponent(`${state.book} ${state.chapter}`);
+        const res = await fetch(`https://bible-api.com/${query}?translation=${state.translation}`);
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+        cache[cacheId] = { verses: data.verses, text: data.text };
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+        } catch (_) {}
+        statusText.textContent = "Saved for offline reading";
+        renderChapter(cache[cacheId]);
+      } catch (_) {
+        statusText.textContent = "Offline (connect once to cache chapter)";
+        passageBox.innerHTML = `<p style="color:#fca5a5;">Unable to load ${state.book} ${state.chapter} offline. Connect to the internet once to cache this chapter.</p>`;
+      }
+    }
+
+    // Event listeners
+    bookSelect.addEventListener("change", () => loadChapter(bookSelect.value, 1, transSelect.value));
+    chapterSelect.addEventListener("change", () => loadChapter(bookSelect.value, Number(chapterSelect.value), transSelect.value));
+    transSelect.addEventListener("change", () => loadChapter(bookSelect.value, Number(chapterSelect.value), transSelect.value));
+
+    document.querySelectorAll(".bible-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        loadChapter(pill.dataset.book, Number(pill.dataset.chapter), transSelect.value);
+      });
+    });
+
+    passageBox.addEventListener("click", (e) => {
+      const verseEl = e.target.closest(".bible-verse");
+      if (!verseEl) return;
+      const key = verseEl.dataset.vkey;
+      if (highlights[key]) {
+        delete highlights[key];
+        verseEl.classList.remove("bookmarked");
+      } else {
+        highlights[key] = true;
+        verseEl.classList.add("bookmarked");
+      }
+      localStorage.setItem(MARKS_KEY, JSON.stringify(highlights));
+      updateBookmarkCount();
+    });
+
+    document.getElementById("bibleFontUp").addEventListener("click", () => {
+      state.fontSize = Math.min(1.5, +(state.fontSize + 0.08).toFixed(2));
+      passageBox.style.setProperty("--bible-font-size", `${state.fontSize}rem`);
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    });
+
+    document.getElementById("bibleFontDown").addEventListener("click", () => {
+      state.fontSize = Math.max(0.85, +(state.fontSize - 0.08).toFixed(2));
+      passageBox.style.setProperty("--bible-font-size", `${state.fontSize}rem`);
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    });
+
+    document.getElementById("biblePrevChapter").addEventListener("click", () => {
+      const idx = BIBLE_BOOKS.findIndex(([b]) => b === state.book);
+      if (state.chapter > 1) {
+        loadChapter(state.book, state.chapter - 1, state.translation);
+      } else if (idx > 0) {
+        const [prevBook, prevMax] = BIBLE_BOOKS[idx - 1];
+        loadChapter(prevBook, prevMax, state.translation);
+      }
+    });
+
+    document.getElementById("bibleNextChapter").addEventListener("click", () => {
+      const idx = BIBLE_BOOKS.findIndex(([b]) => b === state.book);
+      const maxCh = BIBLE_BOOKS[idx][1];
+      if (state.chapter < maxCh) {
+        loadChapter(state.book, state.chapter + 1, state.translation);
+      } else if (idx < BIBLE_BOOKS.length - 1) {
+        loadChapter(BIBLE_BOOKS[idx + 1][0], 1, state.translation);
+      }
+    });
+
+    loadChapter(state.book, state.chapter, state.translation);
+  })();
+  </script>
+
+<script>
+  (function initHolyBibleOneTimeIntro() {
+    var hasPlayedIntro = false;
+    var introRunning = false;
+
+    function playHolyBibleIntro(forceReplay) {
+      if (introRunning) return;
+      if (!forceReplay && hasPlayedIntro) return;
+
+      hasPlayedIntro = true;
+      introRunning = true;
+
+      var overlay = document.createElement("div");
+      overlay.style.cssText =
+        "position:fixed;inset:0;z-index:2147483647;pointer-events:none;" +
+        "display:flex;align-items:center;justify-content:center;" +
+        "overflow:hidden;opacity:0;transition:opacity 0.4s ease;" +
+        "background:radial-gradient(circle at center, rgba(255,251,235,0.42) 0%, rgba(251,191,36,0.22) 38%, rgba(5,8,17,0.92) 85%);";
+
+      var rays = document.createElement("div");
+      rays.style.cssText =
+        "position:absolute;width:140vmax;height:140vmax;opacity:0.9;" +
+        "transform:rotate(0deg) scale(0.85);transition:transform 2.5s ease-out, opacity 0.6s ease;" +
+        "background:repeating-conic-gradient(from 0deg, rgba(251,191,36,0.24) 0deg 9deg, transparent 9deg 22deg);" +
+        "-webkit-mask-image:radial-gradient(circle, rgba(0,0,0,0.95) 0%, transparent 60%);" +
+        "mask-image:radial-gradient(circle, rgba(0,0,0,0.95) 0%, transparent 60%);";
+
+      var lockup = document.createElement("div");
+      lockup.style.cssText =
+        "position:relative;z-index:2;display:flex;align-items:center;justify-content:center;" +
+        "padding:0 20px;transition:transform 0.5s ease, opacity 0.5s ease;";
+
+      var cross = document.createElement("div");
+      cross.textContent = "✝";
+      cross.style.cssText =
+        "flex-shrink:0;font-size:clamp(2.4rem, 6vw, 4rem);line-height:1;" +
+        "color:#fef3c7;opacity:0;transform:scale(0.7);" +
+        "transition:opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1);" +
+        "text-shadow:0 0 26px rgba(251,191,36,1), 0 0 56px rgba(255,255,255,0.9);";
+
+      var titleWrap = document.createElement("div");
+      titleWrap.style.cssText =
+        "max-width:0px;margin-left:0px;opacity:0;overflow:hidden;white-space:nowrap;" +
+        "transform:translateX(14px);" +
+        "transition:max-width 0.65s cubic-bezier(0.22,1,0.36,1), " +
+        "margin-left 0.65s cubic-bezier(0.22,1,0.36,1), " +
+        "opacity 0.65s ease 0.15s, " +
+        "transform 0.65s cubic-bezier(0.22,1,0.36,1) 0.15s;";
+
+      var selfUpSpan = document.createElement("span");
+      selfUpSpan.textContent = "Self Up ";
+      selfUpSpan.style.cssText =
+        "font-size:clamp(1.5rem, 4.2vw, 2.7rem);font-weight:700;letter-spacing:0.5px;" +
+        "color:#ffffff;text-shadow:0 2px 16px rgba(0,0,0,0.9), 0 0 24px rgba(255,255,255,0.35);";
+
+      var bibleSpan = document.createElement("span");
+      bibleSpan.textContent = "Bible";
+      bibleSpan.style.cssText =
+        "font-size:clamp(1.5rem, 4.2vw, 2.7rem);font-weight:700;letter-spacing:0.5px;" +
+        "color:#fbbf24;text-shadow:0 2px 16px rgba(0,0,0,0.9), 0 0 28px rgba(251,191,36,0.75);";
+
+      titleWrap.appendChild(selfUpSpan);
+      titleWrap.appendChild(bibleSpan);
+      lockup.appendChild(cross);
+      lockup.appendChild(titleWrap);
+      overlay.appendChild(rays);
+      overlay.appendChild(lockup);
+      document.body.appendChild(overlay);
+
+      // Step 1: Cross appears centered first
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          overlay.style.opacity = "1";
+          rays.style.transform = "rotate(28deg) scale(1.08)";
+          cross.style.opacity = "1";
+          cross.style.transform = "scale(1)";
+        });
+      });
+
+      // Step 2: Cross slides left as "Self Up Bible" fades in beside it
+      setTimeout(function () {
+        titleWrap.style.maxWidth = "440px";
+        titleWrap.style.marginLeft = "16px";
+        titleWrap.style.opacity = "1";
+        titleWrap.style.transform = "translateX(0px)";
+      }, 650);
+
+      // Step 3: Smooth exit fade
+      setTimeout(function () {
+        overlay.style.opacity = "0";
+        lockup.style.transform = "translateY(-10px) scale(1.03)";
+      }, 2050);
+
+      setTimeout(function () {
+        overlay.remove();
+        introRunning = false;
+      }, 2550);
+    }
+
+    var bibleView = document.getElementById("bibleView");
+    if (bibleView) {
+      var wasVisible = getComputedStyle(bibleView).display !== "none";
+      if (wasVisible) {
+        playHolyBibleIntro(false);
+      }
+      new MutationObserver(function () {
+        var isVisible = getComputedStyle(bibleView).display !== "none";
+        if (isVisible && !wasVisible) {
+          playHolyBibleIntro(false);
+        }
+        wasVisible = isVisible;
+      }).observe(bibleView, { attributes: true, attributeFilter: ["style", "class"] });
+    }
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest("#bibleTabBtn, [data-tab='bible']");
+      if (btn) {
+        playHolyBibleIntro(false);
+      }
+    }, true);
+
+    document.addEventListener("dblclick", function (e) {
+      if (e.target && e.target.closest("#bibleView .bible-title")) {
+        playHolyBibleIntro(true);
+      }
+    });
+  })();
+  </script>
+  <script>
+  (function initDiaryCardRgbHover() {
+    var diaryView = document.getElementById("diaryView");
+    if (!diaryView) return;
+
+    function attachRgbHover(card) {
+      if (!card || card.dataset.rgbHoverBound === "1") return;
+      card.dataset.rgbHoverBound = "1";
+
+      var rafId = null;
+      var hue = 0;
+
+      function animateRgb() {
+        hue = (hue + 2.5) % 360;
+        var color = "hsl(" + hue + ", 95%, 60%)";
+        var glowOuter = "hsla(" + hue + ", 95%, 60%, 0.85)";
+        var glowWide = "hsla(" + hue + ", 95%, 60%, 0.4)";
+        var glowInner = "hsla(" + hue + ", 95%, 60%, 0.24)";
+
+        card.style.setProperty("border-color", color, "important");
+        card.style.setProperty(
+          "box-shadow",
+          "0 0 24px " + glowOuter + ", 0 0 48px " + glowWide + ", inset 0 0 22px " + glowInner,
+          "important"
+        );
+        rafId = requestAnimationFrame(animateRgb);
+      }
+
+      card.addEventListener("pointerenter", function () {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(animateRgb);
+      });
+
+      card.addEventListener("pointerleave", function () {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        card.style.removeProperty("border-color");
+        card.style.removeProperty("box-shadow");
+      });
+    }
+
+    function bindAllDiaryCards() {
+      var cards = diaryView.querySelectorAll(".card, #diaryEditorCard, .diary-entries-list > *");
+      for (var i = 0; i < cards.length; i++) {
+        attachRgbHover(cards[i]);
+      }
+    }
+
+    bindAllDiaryCards();
+    new MutationObserver(bindAllDiaryCards).observe(diaryView, { childList: true, subtree: true });
+  })();
+  </script>
+  <script>
+  (function initBibleCardRgbHover() {
+    var bibleCard = document.querySelector("#bibleView .bible-card");
+    if (!bibleCard || bibleCard.dataset.rgbHoverBound === "1") return;
+    bibleCard.dataset.rgbHoverBound = "1";
+
+    var rafId = null;
+    var hue = 0;
+
+    function animateRgb() {
+      hue = (hue + 2.5) % 360;
+      var color = "hsl(" + hue + ", 95%, 60%)";
+      var glowOuter = "hsla(" + hue + ", 95%, 60%, 0.85)";
+      var glowWide = "hsla(" + hue + ", 95%, 60%, 0.4)";
+      var glowInner = "hsla(" + hue + ", 95%, 60%, 0.24)";
+
+      bibleCard.style.setProperty("border-color", color, "important");
+      bibleCard.style.setProperty(
+        "box-shadow",
+        "0 0 24px " + glowOuter + ", 0 0 48px " + glowWide + ", inset 0 0 22px " + glowInner,
+        "important"
+      );
+      rafId = requestAnimationFrame(animateRgb);
+    }
+
+    bibleCard.addEventListener("pointerenter", function () {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(animateRgb);
+    });
+
+    bibleCard.addEventListener("pointerleave", function () {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      bibleCard.style.removeProperty("border-color");
+      bibleCard.style.removeProperty("box-shadow");
+    });
+  })();
+  </script>
+  <script>
+  (function initDiaryOneTimeCascade() {
+    var hasPlayedDiaryIntro = false;
+    var diaryView = document.getElementById("diaryView");
+    if (!diaryView) return;
+
+    function playDiaryCascade() {
+      if (hasPlayedDiaryIntro) return;
+      hasPlayedDiaryIntro = true;
+
+      var topCards = Array.prototype.slice.call(
+        diaryView.querySelectorAll(":scope > .card, :scope > #diaryEditorCard")
+      );
+      for (var i = 0; i < topCards.length; i++) {
+        topCards[i].style.opacity = "0";
+      }
+
+      requestAnimationFrame(function () {
+        var entryCards = Array.prototype.slice.call(
+          diaryView.querySelectorAll("#diaryEntriesList .diary-entry-card")
+        ).slice(0, 5);
+
+        var targets = topCards.concat(entryCards);
+
+        for (var j = 0; j < targets.length; j++) {
+          (function (card, index) {
+            card.style.opacity = "0";
+
+            if (typeof card.animate === "function") {
+              var anim = card.animate(
+                [
+                  { opacity: 0, transform: "translateY(22px) scale(0.985)" },
+                  { opacity: 1, transform: "translateY(0px) scale(1)" }
+                ],
+                {
+                  duration: 500,
+                  delay: index * 130,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  fill: "both"
+                }
+              );
+
+              anim.onfinish = function () {
+                card.style.opacity = "";
+                try {
+                  anim.cancel();
+                } catch (_) {}
+              };
+            } else {
+              card.style.opacity = "";
+            }
+          })(targets[j], j);
+        }
+      });
+    }
+
+    var wasVisible = getComputedStyle(diaryView).display !== "none";
+    if (wasVisible) {
+      playDiaryCascade();
+    }
+
+    new MutationObserver(function () {
+      var isVisible = getComputedStyle(diaryView).display !== "none";
+      if (isVisible && !wasVisible) {
+        playDiaryCascade();
+      }
+      wasVisible = isVisible;
+    }).observe(diaryView, { attributes: true, attributeFilter: ["style", "class"] });
+  })();
+  </script>
+  <!-- Bible Tab Auto Holy BGM -->
+  <script>
+    (function () {
+      // Put "holy.mp3" inside Self Up (next to music.mp3), OR paste a direct .mp3 URL here
+      const BIBLE_BGM_SRC = "./holy.mp3";
+      const TARGET_VOL = 0.35; // Reading volume: 0.0 (mute) to 1.0 (full)
+      const FADE_IN_MS = 600;
+      const FADE_OUT_MS = 400;
+
+      const bibleAudio = new Audio(BIBLE_BGM_SRC);
+      bibleAudio.loop = true;
+      bibleAudio.preload = "auto";
+      bibleAudio.volume = 0;
+
+      let isBibleActive = false;
+      let fadeTimer = null;
+      let pausedDomAudios = [];
+
+      function clearFade() {
+        if (fadeTimer) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+        }
+      }
+
+      function fadeVolume(target, durationMs, onDone) {
+        clearFade();
+        const startVol = bibleAudio.volume;
+        const steps = 16;
+        const stepMs = Math.max(15, Math.round(durationMs / steps));
+        let count = 0;
+
+        fadeTimer = setInterval(() => {
+          count += 1;
+          const progress = Math.min(1, count / steps);
+          bibleAudio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * progress));
+          if (count >= steps) {
+            clearFade();
+            if (typeof onDone === "function") onDone();
+          }
+        }, stepMs);
+      }
+
+      function getNavButtons() {
+        return Array.from(
+          document.querySelectorAll("header.dashboard-header .nav-tab-btn, .nav-tabs .nav-tab-btn")
+        );
+      }
+
+      function isBibleButton(btn) {
+        return !!btn && /\bbible\b/i.test((btn.textContent || "").trim());
+      }
+
+      function isBibleTabCurrentlyActive() {
+        return getNavButtons().some((btn) => isBibleButton(btn) && btn.classList.contains("active"));
+      }
+
+      function pauseOtherAudio() {
+        document.querySelectorAll("audio").forEach((el) => {
+          if (el !== bibleAudio && !el.paused && !pausedDomAudios.includes(el)) {
+            el.pause();
+            pausedDomAudios.push(el);
+          }
+        });
+      }
+
+      function resumeOtherAudio() {
+        pausedDomAudios.forEach((el) => {
+          el.play().catch(() => {});
+        });
+        pausedDomAudios = [];
+      }
+
+      function startBibleBgm() {
+        if (isBibleActive && !bibleAudio.paused) return;
+        isBibleActive = true;
+        pauseOtherAudio();
+        clearFade();
+
+        const playPromise = bibleAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              if (!isBibleActive) {
+                bibleAudio.pause();
+             
+                return;
+              }
+              fadeVolume(TARGET_VOL, FADE_IN_MS);
+            })
+            .catch((err) => {
+              console.warn("Bible BGM could not play (check holy.mp3 path or URL):", err);
+            });
+        } else {
+          fadeVolume(TARGET_VOL, FADE_IN_MS);
+        }
+      }
+
+      function stopBibleBgm(resetTime = true) {
+        if (!isBibleActive) return;
+        isBibleActive = false;
+
+        if (bibleAudio.paused) {
+        
+          resumeOtherAudio();
+          return;
+        }
+
+        fadeVolume(0, FADE_OUT_MS, () => {
+          bibleAudio.pause();
+          
+          resumeOtherAudio();
+        });
+      }
+
+      function syncWithActiveTab() {
+        if (isBibleTabCurrentlyActive()) {
+          startBibleBgm();
+        } else {
+          stopBibleBgm(false);
+        }
+      }
+
+      // Fires directly on click so browsers allow audio playback without autoplay blocks
+      document.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(".nav-tab-btn") : null;
+        if (!btn) return;
+        if (isBibleButton(btn)) {
+          startBibleBgm();
+        } else {
+          stopBibleBgm(false);
+        }
+      });
+
+      // Backup observer if tabs switch programmatically
+      const navContainer = document.querySelector("header.dashboard-header .nav-tabs, .nav-tabs");
+      if (navContainer) {
+        const observer = new MutationObserver(() => syncWithActiveTab());
+        observer.observe(navContainer, {
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["class"]
+        });
+      }
+
+      // Pause when switching browser tabs or minimizing; resume if still on Bible tab
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          clearFade();
+          if (!bibleAudio.paused) bibleAudio.pause();
+         
+        } else if (isBibleTabCurrentlyActive()) {
+          isBibleActive = false;
+          startBibleBgm();
+        }
+      });
+    })();
+  </script>
+  <!-- Bible Tab Auto Chapter Artwork -->
+  <style>
+    html body #bibleChapterArtCard {
+      position: relative !important;
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      margin: 14px 0 0 0 !important;
+      padding: 14px !important;
+      border-radius: 16px !important;
+      background: rgba(8, 12, 22, 0.56) !important;
+      border: 1.5px solid rgba(var(--card-glow-color, 56, 189, 248), 0.45) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+
+    html body #bibleChapterArtCard .bca-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-title-wrap {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-badge {
+      font-size: 0.68rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.7px !important;
+      text-transform: uppercase !important;
+      color: rgb(var(--card-glow-color, 56, 189, 248)) !important;
+      background: rgba(var(--card-glow-color, 56, 189, 248), 0.14) !important;
+      border: 1px solid rgba(var(--card-glow-color, 56, 189, 248), 0.4) !important;
+      border-radius: 999px !important;
+      padding: 2px 9px !important;
+    }
+
+    html body #bibleChapterArtCard .bca-chapter-label {
+      font-size: 0.85rem !important;
+      font-weight: 700 !important;
+      color: #f1f5f9 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-controls {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-btn {
+      appearance: none !important;
+      background: rgba(15, 23, 42, 0.72) !important;
+      color: #e2e8f0 !important;
+      border: 1px solid rgba(var(--card-glow-color, 56, 189, 248), 0.35) !important;
+      border-radius: 8px !important;
+      padding: 4px 10px !important;
+      font-size: 0.74rem !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
+    }
+
+    html body #bibleChapterArtCard .bca-btn:hover:not(:disabled) {
+      background: rgba(var(--card-glow-color, 56, 189, 248), 0.22) !important;
+      border-color: rgb(var(--card-glow-color, 56, 189, 248)) !important;
+    }
+
+    html body #bibleChapterArtCard .bca-btn:disabled {
+      opacity: 0.4 !important;
+      cursor: default !important;
+    }
+
+    html body #bibleChapterArtCard .bca-stage {
+      position: relative !important;
+      width: 100% !important;
+      height: 360px !important;
+      border-radius: 12px !important;
+      overflow: hidden !important;
+      background: rgba(4, 7, 14, 0.8) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: zoom-in !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-stage.is-empty {
+      height: 110px !important;
+      cursor: default !important;
+    }
+
+    html body #bibleChapterArtCard .bca-img-blur {
+      position: absolute !important;
+      inset: -16px !important;
+      width: calc(100% + 32px) !important;
+      height: calc(100% + 32px) !important;
+      object-fit: cover !important;
+      filter: blur(22px) brightness(0.45) saturate(1.15) !important;
+      pointer-events: none !important;
+      opacity: 0 !important;
+      transition: opacity 0.35s ease !important;
+    }
+
+    html body #bibleChapterArtCard .bca-img-main {
+      position: relative !important;
+      z-index: 1 !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      border-radius: 6px !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55) !important;
+      opacity: 0 !important;
+      transition: opacity 0.35s ease !important;
+    }
+
+    html body #bibleChapterArtCard .bca-img-main.is-loaded,
+    html body #bibleChapterArtCard .bca-img-blur.is-loaded {
+      opacity: 1 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-status {
+      position: absolute !important;
+      z-index: 2 !important;
+      padding: 0 18px !important;
+      text-align: center !important;
+      font-size: 0.82rem !important;
+      color: rgba(226, 232, 240, 0.78) !important;
+      line-height: 1.45 !important;
+      pointer-events: none !important;
+    }
+
+    html body #bibleChapterArtCard .bca-footer {
+      display: flex !important;
+      align-items: baseline !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-caption {
+      font-size: 0.8rem !important;
+      color: rgba(241, 245, 249, 0.88) !important;
+      line-height: 1.35 !important;
+    }
+
+    html body #bibleChapterArtCard .bca-meta {
+      font-size: 0.72rem !important;
+      color: rgba(203, 213, 225, 0.68) !important;
+      white-space: nowrap !important;
+    }
+
+    html body #bibleArtLightbox {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      display: none !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+      padding: 20px !important;
+      background: rgba(3, 6, 12, 0.92) !important;
+      backdrop-filter: blur(8px) !important;
+      cursor: zoom-out !important;
+    }
+
+    html body #bibleArtLightbox.is-open {
+      display: flex !important;
+    }
+
+    html body #bibleArtLightbox img {
+      max-width: 94vw !important;
+      max-height: 82vh !important;
+      object-fit: contain !important;
+      border-radius: 12px !important;
+      border: 1.5px solid rgba(var(--card-glow-color, 56, 189, 248), 0.55) !important;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75) !important;
+    }
+
+    html body #bibleArtLightbox .bca-lb-caption {
+      max-width: 82vw !important;
+      text-align: center !important;
+      font-size: 0.88rem !important;
+      color: #f1f5f9 !important;
+    }
+
+    @media (max-width: 640px) {
+      html body #bibleChapterArtCard {
+        padding: 10px !important;
+      }
+      html body #bibleChapterArtCard .bca-stage {
+        height: 240px !important;
+      }
+    }
+  </style>
+
+ 
 </body>
 </html>
