@@ -1,4 +1,4 @@
-const CACHE_NAME = "tos-self-up-v36"; // Bump this for HTML/CSS/JS edits
+const CACHE_NAME = "tos-self-up-v37"; // Bump this for HTML/CSS/JS edits
 const MEDIA_CACHE = "tos-media-v2";   // Only bump when you replace music.mp3 or holy.mp3
 
 const ASSETS = [

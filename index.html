@@ -4906,6 +4906,9 @@ body::-webkit-scrollbar-corner {
           <span id="taskCountBadge" style="font-size: 0.72rem; color: var(--text-muted);">0 completed</span>
         </div>
 
+        <div id="tosPastDayBar">
+  <button type="button" id="tosPastDayBtn">+ Add Past Day Task</button>
+</div>
         <div class="task-form">
           <input type="text" id="taskInput" class="task-input" placeholder="Custom task..." />
           <select id="taskCategory" class="category-select">
@@ -6139,9 +6142,53 @@ function switchTab(tabName) {
       updateBattleScore();
     }
 
+   function shiftDateKey(dateKey, deltaDays) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function getRecordPoints(rec) {
+      if (!rec) return 0;
+      if (typeof rec.points === "number") return rec.points;
+      if (typeof rec.score === "number") return rec.score;
+      if (Array.isArray(rec.completedTasks)) {
+        return rec.completedTasks.reduce((sum, t) => sum + (Number(t && t.points) || 1), 0);
+      }
+      if (Array.isArray(rec.tasks)) {
+        return rec.tasks.filter((t) => t.completed || t.done).reduce((sum, t) => sum + (Number(t.points) || 1), 0);
+      }
+      return 0;
+    }
+
+    function recomputeDayStatus(dateKey) {
+      const rec = state.records && state.records[dateKey];
+      if (!rec) return;
+      const pts = getRecordPoints(rec);
+      const prevPts = getRecordPoints(state.records && state.records[shiftDateKey(dateKey, -1)]);
+      rec.points = pts;
+      if (typeof rec.score === "number") rec.score = pts;
+      rec.target = prevPts;
+      rec.status = pts > 0 && pts >= prevPts ? "beat" : "behind";
+    }
+
     function updateBattleScore() {
-      const score = state.tasks.filter(t => t.completed).reduce((sum, t) => sum + t.points, 0);
-      state.todayScore = score;
+      const todayKey = getTodayKey();
+      const yestKey = shiftDateKey(todayKey, -1);
+      const liveCheckedScore = state.tasks
+        .filter((t) => t.completed)
+        .reduce((sum, t) => sum + (Number(t.points) || 1), 0);
+
+      const closedToday = localStorage.getItem("tos_closed_today") === todayKey;
+      const savedTodayPts = getRecordPoints(state.records && state.records[todayKey]);
+
+      if (closedToday && liveCheckedScore === 0) {
+        state.yesterdayScore = savedTodayPts;
+        state.todayScore = 0;
+      } else {
+        state.yesterdayScore = getRecordPoints(state.records && state.records[yestKey]);
+        state.todayScore = Math.max(liveCheckedScore, savedTodayPts);
+      }
 
       const yestEl = document.getElementById("yesterdayScore");
       const todayScoreEl = document.getElementById("todayScore");
@@ -6157,7 +6204,11 @@ function switchTab(tabName) {
       const msg = document.getElementById("battleStatusMsg");
 
       if (msg) {
-        if (diff > 0) {
+        if (closedToday && liveCheckedScore === 0) {
+          msg.className = "battle-status status-tied";
+          msg.textContent = "Day closed! Ready for your next battle.";
+          hadCelebratedWinning = false;
+        } else if (diff > 0) {
           msg.className = "battle-status status-winning";
           msg.textContent = `🔥 Winning! You are +${diff} point(s) ahead of yesterday!`;
           if (!hadCelebratedWinning) {
@@ -6420,6 +6471,8 @@ if (dayScore > 0) {
       if (typeof rec.score === "number" && rec.score > 0) {
         rec.score = Math.max(0, rec.score - removedPts);
       }
+      recomputeDayStatus(dateKey);
+    recomputeDayStatus(shiftDateKey(dateKey, 1));
 
       const now = new Date();
       const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
@@ -6437,7 +6490,60 @@ if (dayScore > 0) {
       updateMonthlyComparison();
       updateWinRateUI();
       updateBattleScore();
+      renderProfile();
+      renderAnalyticsAndHeatmap();
     }
+    window.saveSelfUpPastTask = async function ({ date, text, category, points }) {
+      const cleanDate = String(date || "").trim();
+      const cleanText = String(text || "").trim();
+      const cleanCat = String(category || "Task").trim();
+      const cleanPts = Math.max(1, parseInt(points, 10) || 1);
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+        throw new Error("Invalid date format.");
+      }
+      if (cleanDate >= getTodayKey()) {
+        throw new Error("Pick a date before today.");
+      }
+      if (!cleanText) {
+        throw new Error("Enter a task name.");
+      }
+
+      if (!state.records) state.records = {};
+      if (!state.records[cleanDate]) {
+        state.records[cleanDate] = {
+          points: 0,
+          target: 0,
+          status: "behind",
+          note: null,
+          photo: null,
+          completedTasks: []
+        };
+      }
+
+      const rec = state.records[cleanDate];
+      if (!Array.isArray(rec.completedTasks)) rec.completedTasks = [];
+      const prevPts = getRecordPoints(rec);
+
+      rec.completedTasks.push({
+        text: cleanText,
+        category: cleanCat,
+        points: cleanPts
+      });
+      rec.points = prevPts + cleanPts;
+      if (typeof rec.score === "number") rec.score = rec.points;
+
+      recomputeDayStatus(cleanDate);
+      recomputeDayStatus(shiftDateKey(cleanDate, 1));
+
+      await saveState();
+      renderCalendar();
+      updateBattleScore();
+      updateMonthlyComparison();
+      updateWinRateUI();
+      renderProfile();
+      renderAnalyticsAndHeatmap();
+    };
 
     function openDayModal(key) {
       activeModalDate = key;
@@ -7410,6 +7516,7 @@ const finishedTasks = state.tasks
             completedTasks: finishedTasks.length > 0 ? finishedTasks : (state.records[todayKey]?.completedTasks || [])
           };
 
+          localStorage.setItem("tos_closed_today", todayKey);
           state.yesterdayScore = pointsScored;
           state.tasks.forEach(t => t.completed = false);
           state.todayScore = 0;
@@ -7476,6 +7583,7 @@ const finishedTasks = state.tasks
                 ...incomingDay,
                 photo: incomingDay.photo || currentDay.photo || null,
                 note: incomingDay.note || currentDay.note || null,
+                points: Math.max(getRecordPoints(currentDay), getRecordPoints(incomingDay)),
                completedTasks: (() => {
                   const seen = new Set();
                   const combined = [
@@ -7526,8 +7634,8 @@ const finishedTasks = state.tasks
               bmi: imported.bmi || state.bmi,
               profile: { ...state.profile, ...(imported.profile || {}) },
               soundEnabled: imported.soundEnabled !== undefined ? imported.soundEnabled : state.soundEnabled,
-              todayScore: Math.max(state.todayScore || 0, imported.todayScore || 0),
-              yesterdayScore: Math.max(state.yesterdayScore || 0, imported.yesterdayScore || 0),
+             todayScore: getRecordPoints(mergedRecords[getTodayKey()]),
+yesterdayScore: getRecordPoints(mergedRecords[shiftDateKey(getTodayKey(), -1)]),
               insights: mergedInsights,
               diary: (() => {
                 const existing = Array.isArray(state.diary) ? state.diary : [];
@@ -7537,6 +7645,9 @@ const finishedTasks = state.tasks
               })()
             };
 
+            if (getRecordPoints(incomingRecords[getTodayKey()]) > 0) {
+  localStorage.removeItem("tos_closed_today");
+}
             await saveState();
             alert("Import successful! History and records merged.");
             location.reload();
@@ -9283,228 +9394,273 @@ function stopWallpaperSlideshow() {
       });
     })();
   </script>
-  <!-- Bible Tab Auto Chapter Artwork -->
+ <!-- Past-Day Task Button & Popup (Wired to IndexedDB) -->
   <style>
-    html body #bibleChapterArtCard {
-      position: relative !important;
-      grid-column: 1 / -1 !important;
-      width: 100% !important;
-      margin: 14px 0 0 0 !important;
-      padding: 14px !important;
-      border-radius: 16px !important;
-      background: rgba(8, 12, 22, 0.56) !important;
-      border: 1.5px solid rgba(var(--card-glow-color, 56, 189, 248), 0.45) !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
-      box-sizing: border-box !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 10px !important;
+    #tosPastDayBar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin: -4px 0 0 0;
+      box-sizing: border-box;
     }
 
-    html body #bibleChapterArtCard .bca-header {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 10px !important;
-      flex-wrap: wrap !important;
-      border: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-      margin: 0 !important;
+    #tosPastDayBtn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      border: 1px solid rgba(var(--card-glow-color, 56, 189, 248), 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
     }
 
-    html body #bibleChapterArtCard .bca-title-wrap {
-      display: flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-      border: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-      margin: 0 !important;
+    #tosPastDayBtn:hover {
+      background: rgba(var(--card-glow-color, 56, 189, 248), 0.22);
+      border-color: rgba(var(--card-glow-color, 56, 189, 248), 0.95);
     }
 
-    html body #bibleChapterArtCard .bca-badge {
-      font-size: 0.68rem !important;
-      font-weight: 800 !important;
-      letter-spacing: 0.7px !important;
-      text-transform: uppercase !important;
-      color: rgb(var(--card-glow-color, 56, 189, 248)) !important;
-      background: rgba(var(--card-glow-color, 56, 189, 248), 0.14) !important;
-      border: 1px solid rgba(var(--card-glow-color, 56, 189, 248), 0.4) !important;
-      border-radius: 999px !important;
-      padding: 2px 9px !important;
+    #tosPastDayModal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-sizing: border-box;
     }
 
-    html body #bibleChapterArtCard .bca-chapter-label {
-      font-size: 0.85rem !important;
-      font-weight: 700 !important;
-      color: #f1f5f9 !important;
+    #tosPastDayModal.is-open {
+      display: flex;
     }
 
-    html body #bibleChapterArtCard .bca-controls {
-      display: flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-      border: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-      margin: 0 !important;
+    #tosPastDayModal .tpd-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(8, 12, 22, 0.94);
+      border: 1.5px solid rgba(var(--card-glow-color, 56, 189, 248), 0.65);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+      color: #f8fafc;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    html body #bibleChapterArtCard .bca-btn {
-      appearance: none !important;
-      background: rgba(15, 23, 42, 0.72) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(var(--card-glow-color, 56, 189, 248), 0.35) !important;
-      border-radius: 8px !important;
-      padding: 4px 10px !important;
-      font-size: 0.74rem !important;
-      font-weight: 600 !important;
-      cursor: pointer !important;
-      transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
+    #tosPastDayModal .tpd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    html body #bibleChapterArtCard .bca-btn:hover:not(:disabled) {
-      background: rgba(var(--card-glow-color, 56, 189, 248), 0.22) !important;
-      border-color: rgb(var(--card-glow-color, 56, 189, 248)) !important;
+    #tosPastDayModal .tpd-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: rgb(var(--card-glow-color, 56, 189, 248));
+      letter-spacing: 0.03em;
     }
 
-    html body #bibleChapterArtCard .bca-btn:disabled {
-      opacity: 0.4 !important;
-      cursor: default !important;
+    #tosPastDayModal .tpd-close {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f1f5f9;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
     }
 
-    html body #bibleChapterArtCard .bca-stage {
-      position: relative !important;
-      width: 100% !important;
-      height: 360px !important;
-      border-radius: 12px !important;
-      overflow: hidden !important;
-      background: rgba(4, 7, 14, 0.8) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      cursor: zoom-in !important;
-      padding: 0 !important;
-      margin: 0 !important;
+    #tosPastDayModal .tpd-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    html body #bibleChapterArtCard .bca-stage.is-empty {
-      height: 110px !important;
-      cursor: default !important;
+    #tosPastDayModal .tpd-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5e1;
     }
 
-    html body #bibleChapterArtCard .bca-img-blur {
-      position: absolute !important;
-      inset: -16px !important;
-      width: calc(100% + 32px) !important;
-      height: calc(100% + 32px) !important;
-      object-fit: cover !important;
-      filter: blur(22px) brightness(0.45) saturate(1.15) !important;
-      pointer-events: none !important;
-      opacity: 0 !important;
-      transition: opacity 0.35s ease !important;
+    #tosPastDayModal .tpd-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 10px;
     }
 
-    html body #bibleChapterArtCard .bca-img-main {
-      position: relative !important;
-      z-index: 1 !important;
-      max-width: 100% !important;
-      max-height: 100% !important;
-      width: auto !important;
-      height: auto !important;
-      object-fit: contain !important;
-      border-radius: 6px !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55) !important;
-      opacity: 0 !important;
-      transition: opacity 0.35s ease !important;
+    #tosPastDayModal .tpd-input,
+    #tosPastDayModal .tpd-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(var(--card-glow-color, 56, 189, 248), 0.38);
+      color: #f8fafc;
+      font-size: 0.88rem;
+      box-sizing: border-box;
+      outline: none;
     }
 
-    html body #bibleChapterArtCard .bca-img-main.is-loaded,
-    html body #bibleChapterArtCard .bca-img-blur.is-loaded {
-      opacity: 1 !important;
+    #tosPastDayModal .tpd-input:focus,
+    #tosPastDayModal .tpd-select:focus {
+      border-color: rgba(var(--card-glow-color, 56, 189, 248), 0.95);
     }
 
-    html body #bibleChapterArtCard .bca-status {
-      position: absolute !important;
-      z-index: 2 !important;
-      padding: 0 18px !important;
-      text-align: center !important;
-      font-size: 0.82rem !important;
-      color: rgba(226, 232, 240, 0.78) !important;
-      line-height: 1.45 !important;
-      pointer-events: none !important;
+    #tosPastDayModal #tpdDate {
+      color-scheme: dark;
     }
 
-    html body #bibleChapterArtCard .bca-footer {
-      display: flex !important;
-      align-items: baseline !important;
-      justify-content: space-between !important;
-      gap: 10px !important;
-      flex-wrap: wrap !important;
-      border: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-      margin: 0 !important;
+    #tosPastDayModal .tpd-save {
+      appearance: none;
+      margin-top: 2px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(var(--card-glow-color, 56, 189, 248), 0.88);
+      border: none;
+      color: #020617;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    html body #bibleChapterArtCard .bca-caption {
-      font-size: 0.8rem !important;
-      color: rgba(241, 245, 249, 0.88) !important;
-      line-height: 1.35 !important;
+    #tosPastDayModal .tpd-save:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
-    html body #bibleChapterArtCard .bca-meta {
-      font-size: 0.72rem !important;
-      color: rgba(203, 213, 225, 0.68) !important;
-      white-space: nowrap !important;
+    #tosPastDayModal .tpd-msg {
+      min-height: 16px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #6ee7b7;
     }
 
-    html body #bibleArtLightbox {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 99999 !important;
-      display: none !important;
-      align-items: center !important;
-      justify-content: center !important;
-      flex-direction: column !important;
-      gap: 12px !important;
-      padding: 20px !important;
-      background: rgba(3, 6, 12, 0.92) !important;
-      backdrop-filter: blur(8px) !important;
-      cursor: zoom-out !important;
-    }
-
-    html body #bibleArtLightbox.is-open {
-      display: flex !important;
-    }
-
-    html body #bibleArtLightbox img {
-      max-width: 94vw !important;
-      max-height: 82vh !important;
-      object-fit: contain !important;
-      border-radius: 12px !important;
-      border: 1.5px solid rgba(var(--card-glow-color, 56, 189, 248), 0.55) !important;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75) !important;
-    }
-
-    html body #bibleArtLightbox .bca-lb-caption {
-      max-width: 82vw !important;
-      text-align: center !important;
-      font-size: 0.88rem !important;
-      color: #f1f5f9 !important;
-    }
-
-    @media (max-width: 640px) {
-      html body #bibleChapterArtCard {
-        padding: 10px !important;
-      }
-      html body #bibleChapterArtCard .bca-stage {
-        height: 240px !important;
-      }
+    #tosPastDayModal .tpd-msg.is-err {
+      color: #fca5a5;
     }
   </style>
+
+  <div id="tosPastDayModal">
+    <div class="tpd-card" role="dialog" aria-modal="true" aria-labelledby="tpdHeading">
+      <div class="tpd-head">
+        <h3 class="tpd-title" id="tpdHeading">ADD PAST DAY TASK</h3>
+        <button type="button" class="tpd-close" id="tpdCloseBtn" aria-label="Close">×</button>
+      </div>
+      <form class="tpd-form" id="tpdForm">
+        <label class="tpd-label">
+          Past Date
+          <input class="tpd-input" id="tpdDate" type="date" required />
+        </label>
+        <label class="tpd-label">
+          Task Name
+          <input class="tpd-input" id="tpdTitle" type="text" spellcheck="false" placeholder="e.g., Gym workout" required />
+        </label>
+        <div class="tpd-row">
+          <label class="tpd-label">
+            Category
+            <select class="tpd-select" id="tpdCategory">
+              <option value="Task" selected>Task</option>
+              <option value="Study">Study</option>
+              <option value="Code">Code</option>
+              <option value="Gym">Gym</option>
+              <option value="Habit">Habit</option>
+            </select>
+          </label>
+          <label class="tpd-label">
+            Points
+            <input class="tpd-input" id="tpdPoints" type="number" min="1" max="50" value="1" required />
+          </label>
+        </div>
+        <button type="submit" class="tpd-save" id="tpdSaveBtn">Add to Past Day</button>
+        <div class="tpd-msg" id="tpdMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const openBtn = document.getElementById("tosPastDayBtn");
+      const modal = document.getElementById("tosPastDayModal");
+      const closeBtn = document.getElementById("tpdCloseBtn");
+      const form = document.getElementById("tpdForm");
+      const dateInput = document.getElementById("tpdDate");
+      const titleInput = document.getElementById("tpdTitle");
+      const catInput = document.getElementById("tpdCategory");
+      const ptsInput = document.getElementById("tpdPoints");
+      const saveBtn = document.getElementById("tpdSaveBtn");
+      const msgEl = document.getElementById("tpdMsg");
+      if (!openBtn || !modal || !form) return;
+
+      function setMsg(text, isErr) {
+        msgEl.textContent = text;
+        msgEl.classList.toggle("is-err", !!isErr);
+      }
+
+      function closeModal() {
+        modal.classList.remove("is-open");
+      }
+
+      openBtn.addEventListener("click", () => {
+        const yest = shiftDateKey(getTodayKey(), -1);
+        dateInput.max = yest;
+        if (!dateInput.value || dateInput.value > yest) dateInput.value = yest;
+        setMsg("", false);
+        modal.classList.add("is-open");
+        titleInput.focus();
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const date = dateInput.value;
+        const text = titleInput.value.trim();
+        const category = catInput.value;
+        const points = Math.max(1, parseInt(ptsInput.value, 10) || 1);
+
+        saveBtn.disabled = true;
+        setMsg("Saving...", false);
+        try {
+          await window.saveSelfUpPastTask({ date, text, category, points });
+          titleInput.value = "";
+          ptsInput.value = "1";
+          setMsg(`Added "${text}" (+${points} pt) to ${date}.`, false);
+        } catch (err) {
+          setMsg(err && err.message ? err.message : "Could not save task.", true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
 
  
 </body>
